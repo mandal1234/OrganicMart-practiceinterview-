@@ -1,0 +1,14 @@
+OrganicMart - Payment Successful
+
+Hi {{ order.full_name }},
+
+Great news! Your payment has been received successfully.
+
+Order Number: {{ order.order_number }}
+Amount Paid: Rs.{{ order.total_amount }}
+Payment Status: PAID
+
+Your order is now being processed and will be shipped soon.
+
+Thank you for shopping organic!
+OrganicMart | support@organicmart.com

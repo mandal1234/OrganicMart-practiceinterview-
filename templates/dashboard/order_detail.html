@@ -1,0 +1,233 @@
+{% extends 'base.html' %}
+{% load humanize %}
+
+{% block title %}Order {{ order.order_number }} - OrganicMart Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Sidebar ── */
+  .dashboard-sidebar { position:fixed; left:0; top:0; bottom:0; width:260px; background:linear-gradient(180deg,#1a1a2e,#16213e); color:white; padding:30px 0; z-index:1040; overflow-y:auto; }
+  .sidebar-brand { font-size:1.3rem; font-weight:900; color:#FFD54F; padding:0 24px 30px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .sidebar-brand i { margin-right:8px; }
+  .sidebar-nav { padding-top:16px; }
+  .sidebar-link { display:flex; align-items:center; gap:12px; padding:12px 24px; color:rgba(255,255,255,0.6); text-decoration:none; font-weight:600; font-size:0.9rem; transition:all 0.2s; border-left:3px solid transparent; }
+  .sidebar-link:hover, .sidebar-link.active { color:white; background:rgba(255,255,255,0.06); border-left-color:#4CAF50; }
+  .sidebar-link i { width:20px; text-align:center; }
+  .dashboard-main { margin-left:260px; padding:30px; background:#f5f7fa; min-height:100vh; }
+
+  .dash-card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.06); padding:28px; margin-bottom:24px; }
+  .dash-card .card-title { font-size:1.1rem; font-weight:700; color:#1b5e20; margin-bottom:16px; }
+  .table-dash thead th { background:#e8f5e9; color:#1b5e20; font-size:.8rem; text-transform:uppercase; letter-spacing:.5px; font-weight:700; border:none; }
+  .table-dash tbody td { vertical-align:middle; font-size:.9rem; }
+  .badge-status { padding:6px 14px; border-radius:20px; font-size:.8rem; font-weight:700; letter-spacing:.3px; }
+  .info-label { font-size:.78rem; text-transform:uppercase; letter-spacing:.5px; color:#888; font-weight:700; margin-bottom:2px; }
+  .info-value { font-size:.95rem; color:#333; font-weight:600; margin-bottom:12px; }
+
+  .btn-organic { background:linear-gradient(135deg,#2e7d32,#4CAF50); color:#fff; border:none; padding:10px 24px; border-radius:8px; font-weight:700; transition:all .2s; }
+  .btn-organic:hover { background:linear-gradient(135deg,#1b5e20,#2e7d32); color:#fff; transform:translateY(-1px); box-shadow:0 4px 14px rgba(46,125,50,.35); }
+
+  .order-header { background:linear-gradient(135deg,#2e7d32,#1b5e20); color:#fff; border-radius:14px; padding:28px 32px; margin-bottom:28px; }
+  .order-header h1 { font-size:1.5rem; font-weight:800; margin:0; }
+  .summary-table th { text-align:right; padding-right:18px; color:#555; font-weight:600; background:transparent; border:none; font-size:.9rem; }
+  .summary-table td { font-weight:700; color:#1b5e20; font-size:.95rem; border:none; }
+  .summary-table tr.grand-total th, .summary-table tr.grand-total td { font-size:1.15rem; color:#1b5e20; border-top:2px solid #2e7d32; padding-top:12px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ── Sidebar ── -->
+<div class="dashboard-sidebar">
+  <div class="sidebar-brand"><i class="fas fa-leaf"></i> OrganicMart Admin</div>
+  <nav class="sidebar-nav">
+    <a href="{% url 'dashboard:dashboard' %}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{% url 'dashboard:order_management' %}" class="sidebar-link active"><i class="fas fa-shopping-bag"></i> Orders</a>
+    <a href="{% url 'dashboard:payment_management' %}" class="sidebar-link"><i class="fas fa-credit-card"></i> Payments</a>
+    <a href="{% url 'dashboard:customer_list' %}" class="sidebar-link"><i class="fas fa-users"></i> Customers</a>
+    <a href="{% url 'dashboard:reports' %}" class="sidebar-link"><i class="fas fa-chart-bar"></i> Reports</a>
+  </nav>
+</div>
+
+<!-- ── Main Content ── -->
+<div class="dashboard-main">
+
+  <!-- Order Header -->
+  <div class="order-header d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h1><i class="fas fa-receipt me-2"></i>Order #{{ order.order_number }}</h1>
+      <p class="mb-0 mt-1" style="opacity:.85;"><i class="far fa-calendar-alt me-1"></i> {{ order.created_at|date:"d M Y, h:i A" }}</p>
+    </div>
+    <div>
+      <span class="badge badge-status fs-6
+        {% if order.status == 'PENDING' %}bg-warning text-dark
+        {% elif order.status == 'CONFIRMED' %}bg-info text-dark
+        {% elif order.status == 'PACKED' %}bg-primary
+        {% elif order.status == 'SHIPPED' %}bg-secondary
+        {% elif order.status == 'OUT_FOR_DELIVERY' %}bg-dark
+        {% elif order.status == 'DELIVERED' %}bg-success
+        {% elif order.status == 'CANCELLED' %}bg-danger
+        {% elif order.status == 'RETURNED' %}bg-dark
+        {% endif %}">{{ order.get_status_display }}</span>
+    </div>
+  </div>
+
+  <!-- Two Column: Customer Info + Status Update -->
+  <div class="row g-4">
+    <!-- Left: Customer Info -->
+    <div class="col-lg-6">
+      <div class="dash-card h-100">
+        <h3 class="card-title"><i class="fas fa-user me-2"></i>Customer Information</h3>
+        <div class="info-label">Full Name</div>
+        <div class="info-value">{{ order.full_name|default:order.user.get_full_name }}</div>
+        <div class="info-label">Mobile</div>
+        <div class="info-value">{{ order.mobile|default:"-" }}</div>
+        <div class="info-label">Email</div>
+        <div class="info-value">{{ order.user.email|default:"-" }}</div>
+
+        <hr class="my-3">
+        <h3 class="card-title"><i class="fas fa-map-marker-alt me-2"></i>Delivery Address</h3>
+        <div class="info-value" style="line-height:1.7;">
+          {{ order.address_line_1 }}<br>
+          {% if order.address_line_2 %}{{ order.address_line_2 }}<br>{% endif %}
+          {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
+          {{ order.country|default:"India" }}
+        </div>
+
+        {% if order.order_notes %}
+        <hr class="my-3">
+        <h3 class="card-title"><i class="fas fa-sticky-note me-2"></i>Order Notes</h3>
+        <p class="text-muted mb-0">{{ order.order_notes }}</p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Right: Status Update -->
+    <div class="col-lg-6">
+      <div class="dash-card h-100">
+        <h3 class="card-title"><i class="fas fa-sync-alt me-2"></i>Update Order Status</h3>
+        <form method="post" action="{% url 'dashboard:update_order_status' order.order_number %}">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-bold">Status</label>
+            <select name="status" class="form-select">
+              {% for value, label in status_choices %}
+              <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold">Tracking Number</label>
+            <input type="text" name="tracking_number" class="form-control" value="{{ order.tracking_number|default:'' }}" placeholder="Enter tracking number...">
+          </div>
+          <button type="submit" class="btn btn-organic w-100"><i class="fas fa-save me-2"></i>Update Status</button>
+        </form>
+
+        {% if order.tracking_number %}
+        <div class="mt-3 p-3 rounded" style="background:#e8f5e9;">
+          <span class="fw-bold text-success"><i class="fas fa-truck me-1"></i> Current Tracking:</span> {{ order.tracking_number }}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Order Items ── -->
+  <div class="dash-card mt-4">
+    <h3 class="card-title"><i class="fas fa-box-open me-2"></i>Order Items</h3>
+    <div class="table-responsive">
+      <table class="table table-dash align-middle mb-0">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Product</th>
+            <th class="text-center">Qty</th>
+            <th class="text-end">Unit Price</th>
+            <th class="text-end">Line Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in order.items.all %}
+          <tr>
+            <td class="text-muted">{{ forloop.counter }}</td>
+            <td class="fw-semibold">{{ item.product.name }}</td>
+            <td class="text-center">{{ item.quantity }}</td>
+            <td class="text-end">₹{{ item.price|floatformat:2|intcomma }}</td>
+            <td class="text-end fw-bold">₹{{ item.line_total|floatformat:2|intcomma }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── Financial Summary ── -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="dash-card h-100">
+        <h3 class="card-title"><i class="fas fa-calculator me-2"></i>Financial Summary</h3>
+        <table class="table summary-table mb-0">
+          <tr>
+            <th>Subtotal</th>
+            <td>₹{{ order.subtotal|floatformat:2|intcomma }}</td>
+          </tr>
+          <tr>
+            <th>Shipping</th>
+            <td>₹{{ order.shipping_charge|floatformat:2|intcomma }}</td>
+          </tr>
+          <tr>
+            <th>GST (5%)</th>
+            <td>₹{{ order.gst|floatformat:2|intcomma }}</td>
+          </tr>
+          <tr>
+            <th>Discount</th>
+            <td class="text-danger">- ₹{{ order.discount|floatformat:2|intcomma }}</td>
+          </tr>
+          <tr class="grand-total">
+            <th>Grand Total</th>
+            <td>₹{{ order.grand_total|floatformat:2|intcomma }}</td>
+          </tr>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── Payment Info ── -->
+    <div class="col-lg-6">
+      <div class="dash-card h-100">
+        <h3 class="card-title"><i class="fas fa-credit-card me-2"></i>Payment Information</h3>
+        {% if order.payment %}
+        <div class="info-label">Gateway</div>
+        <div class="info-value">{{ order.payment.gateway|default:"-" }}</div>
+        <div class="info-label">Transaction ID</div>
+        <div class="info-value">{{ order.payment.transaction_id|default:"-" }}</div>
+        <div class="info-label">Status</div>
+        <div class="info-value">
+          <span class="badge badge-status
+            {% if order.payment.status == 'SUCCESS' %}bg-success
+            {% elif order.payment.status == 'FAILED' %}bg-danger
+            {% elif order.payment.status == 'PENDING' %}bg-warning text-dark
+            {% elif order.payment.status == 'REFUNDED' %}bg-info
+            {% endif %}">{{ order.payment.get_status_display|default:order.payment.status }}</span>
+        </div>
+        <div class="info-label">Date</div>
+        <div class="info-value">{{ order.payment.created_at|date:"d M Y, h:i A" }}</div>
+        {% else %}
+        <p class="text-muted"><i class="fas fa-info-circle me-1"></i> No payment record found for this order.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Action Buttons ── -->
+  <div class="dash-card mt-4 d-flex gap-3 flex-wrap">
+    <a href="{% url 'dashboard:generate_invoice' order.order_number %}" class="btn btn-organic" target="_blank">
+      <i class="fas fa-file-invoice me-2"></i>Print Invoice
+    </a>
+    <a href="{% url 'dashboard:generate_packing_slip' order.order_number %}" class="btn btn-organic" target="_blank">
+      <i class="fas fa-box me-2"></i>Print Packing Slip
+    </a>
+    <a href="{% url 'dashboard:order_management' %}" class="btn btn-outline-secondary">
+      <i class="fas fa-arrow-left me-2"></i>Back to Orders
+    </a>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,727 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}OrganicMart – Fresh, Natural & Certified Organic Products{% endblock %}
+{% block meta_description %}Shop 500+ certified organic products at OrganicMart. Fresh fruits, vegetables, spices and more from verified Indian farmers.{% endblock %}
+
+{% block extra_css %}
+<!-- Swiper CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+<style>
+/* ── HERO ──────────────────────────────────────────────────────────────────── */
+.hero-section {
+    background: linear-gradient(135deg, #1a5c1e 0%, #2e7d32 45%, #388e3c 100%);
+    min-height: 90vh;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+    margin: -1.5rem -12px 0;
+}
+.hero-section::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
+    top: -150px; right: -150px;
+    border-radius: 50%;
+}
+.hero-section::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,213,79,0.08) 0%, transparent 70%);
+    bottom: -100px; left: -100px;
+    border-radius: 50%;
+}
+.hero-badge {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    border-radius: 50px;
+    padding: 7px 18px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    display: inline-block;
+    backdrop-filter: blur(8px);
+}
+.hero-title {
+    font-size: clamp(2.4rem, 5vw, 4.2rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #fff;
+    letter-spacing: -1px;
+}
+.hero-title .highlight { color: #FFD54F; }
+.hero-sub { color: rgba(255,255,255,0.82); font-size: 1.1rem; line-height: 1.7; }
+.hero-stat-card {
+    background: rgba(255,255,255,0.1);
+    border: 1px solid rgba(255,255,255,0.15);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 18px 24px;
+    text-align: center;
+}
+.hero-stat-num { font-size: 2rem; font-weight: 900; color: #FFD54F; }
+.hero-stat-label { color: rgba(255,255,255,0.75); font-size: 0.8rem; }
+.btn-hero-primary {
+    background: #FFD54F;
+    color: #1a5c1e;
+    font-weight: 800;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 36px;
+    font-size: 1rem;
+    transition: all 0.3s;
+}
+.btn-hero-primary:hover {
+    background: #FFC107;
+    color: #1a5c1e;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(255,213,79,0.4);
+}
+.btn-hero-secondary {
+    background: transparent;
+    color: #fff;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 50px;
+    padding: 12px 32px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+.btn-hero-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    border-color: rgba(255,255,255,0.7);
+}
+
+/* ── TRUST STRIP ───────────────────────────────────────────────────────────── */
+.trust-strip { background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.06); }
+.trust-item { padding: 20px 10px; text-align: center; }
+.trust-icon-wrap {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: #E8F5E9;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 10px;
+}
+
+/* ── CATEGORY CARDS ────────────────────────────────────────────────────────── */
+.cat-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 22px 14px;
+    text-align: center;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+}
+.cat-card:hover {
+    border-color: #4CAF50;
+    transform: translateY(-6px);
+    box-shadow: 0 16px 32px rgba(46,125,50,0.15);
+    color: inherit;
+}
+.cat-icon { 
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 12px; 
+}
+.category-img {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+    mix-blend-mode: multiply; /* Removes the white background of the image */
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
+}
+.cat-card:hover .category-img {
+    transform: scale(1.15) translateY(-5px);
+    filter: drop-shadow(0 12px 18px rgba(0,0,0,0.15));
+}
+
+/* ── PRODUCT CAROUSEL ──────────────────────────────────────────────────────── */
+.carousel-section { background: #f0f7f0; border-radius: 24px; padding: 40px; }
+.carousel-product-card {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    transition: transform 0.3s, box-shadow 0.3s;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.carousel-product-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+}
+.carousel-product-img {
+    height: 220px;
+    object-fit: contain;
+    width: 100%;
+    padding: 20px;
+    background: #fafafa;
+}
+.carousel-product-img-placeholder {
+    height: 220px;
+    background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+}
+/* ── SWIPER NAVIGATION BUTTONS ── */
+.swiper-button-next, .swiper-button-prev {
+    background-color: #ffffff;
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    color: #2e7d32 !important;
+    transition: all 0.3s ease;
+    margin-top: -22px !important;
+}
+.swiper-button-next:hover, .swiper-button-prev:hover {
+    background-color: #2e7d32;
+    color: #ffffff !important;
+    transform: scale(1.1);
+}
+.swiper-button-next::after, .swiper-button-prev::after {
+    font-size: 18px !important;
+    font-weight: 900;
+}
+.swiper-button-prev { left: 0px !important; }
+.swiper-button-next { right: 0px !important; }
+
+.swiper-pagination-bullet-active {
+    background-color: #2e7d32 !important;
+}
+
+/* ── PROMOTIONAL BANNER ────────────────────────────────────────────────────── */
+.promo-banner {
+    background: linear-gradient(135deg, #E8F5E9 0%, #C8E6C9 100%);
+    border-radius: 28px;
+    padding: 60px 50px;
+    position: relative;
+    overflow: hidden;
+}
+.promo-banner::after {
+    content: attr(data-emoji);
+    position: absolute;
+    right: 40px; top: 50%;
+    transform: translateY(-50%);
+    font-size: 130px;
+    opacity: 0.12;
+    line-height: 1;
+}
+
+/* ── TESTIMONIALS ──────────────────────────────────────────────────────────── */
+.testimonial-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    border-left: 4px solid #4CAF50;
+    height: 100%;
+    transition: transform 0.3s;
+}
+.testimonial-card:hover { transform: translateY(-4px); }
+
+/* ── NEWSLETTER ────────────────────────────────────────────────────────────── */
+.newsletter-wrap {
+    background: linear-gradient(135deg, #1a5c1e, #2e7d32);
+    border-radius: 28px;
+    padding: 60px 40px;
+}
+
+/* ── FEATURED PRODUCTS GRID ────────────────────────────────────────────────── */
+.product-card-home {
+    background: #fff;
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+    transition: all 0.3s ease;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+.product-card-home:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+}
+.product-img-wrap {
+    height: 200px;
+    display: flex; align-items: center; justify-content: center;
+    background: #fafafa;
+    padding: 16px;
+    overflow: hidden;
+}
+.product-img-wrap img { max-height: 100%; object-fit: contain; transition: transform 0.4s; }
+.product-card-home:hover .product-img-wrap img { transform: scale(1.05); }
+
+/* ── PRODUCT CARD ALIGNMENT FIX ── */
+.product-card-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+.product-title-clamp {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    min-height: 2.8em; /* Approximate height for 2 lines */
+}
+.product-action-wrap {
+    margin-top: auto;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ── HERO ──────────────────────────────────────────────────────────────────── -->
+<section class="hero-section px-3 px-lg-5 mb-0">
+    <div class="container py-5">
+        <div class="row align-items-center g-5">
+            <div class="col-lg-6">
+                <span class="hero-badge mb-4 d-inline-block">
+                    <i class="fa-solid fa-certificate me-2"></i>100% Certified Organic
+                </span>
+                <h1 class="hero-title mb-3">
+                    Shop <span class="highlight">Fresh</span>,<br>
+                    Natural &amp; Pure<br>Products
+                </h1>
+                <p class="hero-sub mb-5">
+                    Discover 500+ certified organic products from verified Indian farmers.
+                    Farm-fresh, chemical-free, delivered to your doorstep.
+                </p>
+                <div class="d-flex flex-wrap gap-3 mb-5">
+                    <a href="{% url 'products:product_list' %}" class="btn btn-hero-primary">
+                        <i class="fa-solid fa-store me-2"></i>Shop Now
+                    </a>
+                    <a href="{% url 'accounts:register' %}" class="btn btn-hero-secondary">
+                        Become a Seller
+                    </a>
+                </div>
+                <!-- Stats Row -->
+                <div class="row g-3">
+                    <div class="col-4">
+                        <div class="hero-stat-card">
+                            <div class="hero-stat-num">500+</div>
+                            <div class="hero-stat-label">Products</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hero-stat-card">
+                            <div class="hero-stat-num">200+</div>
+                            <div class="hero-stat-label">Sellers</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="hero-stat-card">
+                            <div class="hero-stat-num">10K+</div>
+                            <div class="hero-stat-label">Customers</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Hero visual -->
+            <div class="col-lg-6 text-center d-none d-lg-block" style="position: relative; z-index: 1;">
+                <div style="font-size: 220px; line-height: 1; filter: drop-shadow(0 30px 50px rgba(0,0,0,0.3)); animation: float 4s ease-in-out infinite;">
+                    🥦
+                </div>
+                <!-- Floating badges -->
+                <div style="position: absolute; top: 10%; left: 5%; background:rgba(255,255,255,0.15); backdrop-filter:blur(10px); border-radius:12px; padding:12px 16px; border:1px solid rgba(255,255,255,0.2);">
+                    <div class="fw-bold text-warning" style="font-size:0.9rem;">Free Delivery</div>
+                    <div class="text-white-50 small">Orders above Rs.500</div>
+                </div>
+                <div style="position: absolute; bottom: 15%; right: 5%; background:rgba(255,255,255,0.15); backdrop-filter:blur(10px); border-radius:12px; padding:12px 16px; border:1px solid rgba(255,255,255,0.2);">
+                    <div class="fw-bold text-warning" style="font-size:0.9rem;">Organic Certified</div>
+                    <div class="text-white-50 small">Government Approved</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container-fluid px-3 px-lg-5">
+
+<!-- ── TRUST STRIP ─────────────────────────────────────────────────────────── -->
+<div class="trust-strip rounded-4 mb-5" style="margin-top: -1px;">
+    <div class="row g-0 divide-x">
+        {% for item in "1234" %}
+        <div class="col-6 col-md-3 trust-item {% if not forloop.last %}border-end{% endif %}">
+            <div class="trust-icon-wrap">
+                {% if forloop.counter == 1 %}<i class="fa-solid fa-truck-fast text-success fs-5"></i>
+                {% elif forloop.counter == 2 %}<i class="fa-solid fa-shield-halved text-success fs-5"></i>
+                {% elif forloop.counter == 3 %}<i class="fa-solid fa-rotate-left text-success fs-5"></i>
+                {% else %}<i class="fa-solid fa-headset text-success fs-5"></i>{% endif %}
+            </div>
+            <h6 class="fw-bold mb-0">
+                {% if forloop.counter == 1 %}Free Delivery
+                {% elif forloop.counter == 2 %}100% Organic
+                {% elif forloop.counter == 3 %}Easy Returns
+                {% else %}24/7 Support{% endif %}
+            </h6>
+            <small class="text-muted">
+                {% if forloop.counter == 1 %}On orders above Rs.500
+                {% elif forloop.counter == 2 %}Certified & verified
+                {% elif forloop.counter == 3 %}7-day hassle-free
+                {% else %}AI-powered chat{% endif %}
+            </small>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- ── AUTO-SLIDING PRODUCT CAROUSEL ──────────────────────────────────────── -->
+{% if featured_products %}
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="section-title mb-1">Featured Products</h2>
+            <p class="text-muted small mb-0">Fresh picks from our organic farmers</p>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="btn btn-outline-success rounded-pill px-4">
+            View All <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+
+    <!-- Swiper Carousel -->
+    <div class="swiper product-swiper carousel-section position-relative" style="padding-bottom: 50px;">
+        <div class="swiper-wrapper">
+            {% for product in featured_products %}
+            <div class="swiper-slide h-auto">
+                <div class="carousel-product-card">
+                    {% if product.images.first %}
+                        <img src="{{ product.images.first.image.url }}"
+                             class="carousel-product-img"
+                             alt="{{ product.name }}" loading="lazy">
+                    {% else %}
+                        <div class="carousel-product-img-placeholder">
+                            {% if 'spinach' in product.name|lower or 'vegetab' in product.name|lower %}🥦
+                            {% elif 'mango' in product.name|lower or 'fruit' in product.name|lower %}🥭
+                            {% elif 'turmeric' in product.name|lower or 'spice' in product.name|lower %}🌶️
+                            {% elif 'tomato' in product.name|lower %}🍅
+                            {% elif 'honey' in product.name|lower %}🍯
+                            {% else %}🌱{% endif %}
+                        </div>
+                    {% endif %}
+                    <div class="p-3 product-card-content">
+                        <small class="text-success fw-bold text-uppercase" style="font-size:0.68rem;">{{ product.category.name }}</small>
+                        <h6 class="fw-bold mt-1 mb-1 product-title-clamp" style="font-size:0.9rem; line-height:1.3;">{{ product.name }}</h6>
+                        <div class="star-rating small mb-2">
+                            {% for i in "12345" %}<i class="fa-solid fa-star {% if forloop.counter > 4 %}text-muted opacity-25{% endif %}"></i>{% endfor %}
+                            <span class="text-muted ms-1" style="font-size:0.75rem;">({{ product.reviews.count }})</span>
+                        </div>
+                        <div class="product-action-wrap">
+                            <div class="d-flex align-items-center justify-content-between mb-3">
+                                <div>
+                                    <span class="fw-bold text-dark">Rs.{{ product.get_price }}</span>
+                                    {% if product.discount_price %}<small class="text-muted text-decoration-line-through ms-1">Rs.{{ product.price }}</small>{% endif %}
+                                </div>
+                                {% if product.discount_price %}
+                                <span class="badge bg-danger" style="font-size:0.65rem;">SALE</span>
+                                {% else %}
+                                <span class="badge bg-success-subtle text-success" style="font-size:0.65rem;">In Stock</span>
+                                {% endif %}
+                            </div>
+                            <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-organic w-100 btn-sm rounded-3">
+                                <i class="fa-solid fa-cart-plus me-1"></i>View &amp; Buy
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <!-- Controls -->
+        <div class="swiper-pagination"></div>
+        <div class="swiper-button-prev d-none d-md-flex" style="color: #2e7d32;"></div>
+        <div class="swiper-button-next d-none d-md-flex" style="color: #2e7d32;"></div>
+    </div>
+    <div class="mt-4 text-center" style="height: 20px;"></div>
+</div>
+{% endif %}
+
+<!-- ── CATEGORIES ──────────────────────────────────────────────────────────── -->
+{% if categories %}
+<div class="mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold" style="font-size:1.8rem; color:#1B5E20;">Shop by Category</h2>
+        <p class="text-muted">Explore our wide range of certified organic product categories</p>
+    </div>
+    <div class="row row-cols-2 row-cols-md-3 row-cols-lg-6 g-3">
+        {% for cat in categories %}
+        <div class="col">
+            <a href="{% url 'products:product_list' %}?category={{ cat.slug }}" class="cat-card">
+                <div class="cat-icon">
+                    {% if 'vegetab' in cat.name|lower %}
+                        <img src="{% static 'images/categories/veg.png' %}" alt="Vegetables" class="img-fluid category-img">
+                    {% elif 'fruit' in cat.name|lower %}
+                        <img src="{% static 'images/categories/fruit.png' %}" alt="Fruits" class="img-fluid category-img">
+                    {% elif 'dairy' in cat.name|lower or 'egg' in cat.name|lower %}
+                        <img src="{% static 'images/categories/dairy.png' %}" alt="Dairy and Eggs" class="img-fluid category-img">
+                    {% elif 'grain' in cat.name|lower or 'pulse' in cat.name|lower %}
+                        <img src="{% static 'images/categories/grains.png' %}" alt="Grains and Pulses" class="img-fluid category-img">
+                    {% elif 'herb' in cat.name|lower or 'spice' in cat.name|lower %}
+                        <img src="{% static 'images/categories/herbs.png' %}" alt="Herbs and Spices" class="img-fluid category-img">
+                    {% elif 'sweet' in cat.name|lower or 'honey' in cat.name|lower %}
+                        <img src="{% static 'images/categories/honey.png' %}" alt="Natural Sweeteners" class="img-fluid category-img">
+                    {% else %}
+                        <img src="{% static 'images/categories/veg.png' %}" alt="{{ cat.name }}" class="img-fluid category-img">
+                    {% endif %}
+                </div>
+                <p class="mb-0 fw-bold small">{{ cat.name }}</p>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- ── ALL PRODUCTS GRID ────────────────────────────────────────────────────── -->
+{% if featured_products %}
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h2 class="section-title mb-1">All Organic Products</h2>
+            <p class="text-muted small mb-0">Freshness guaranteed, certified organic</p>
+        </div>
+        <a href="{% url 'products:product_list' %}" class="btn btn-outline-success rounded-pill px-4">
+            Browse All <i class="fa-solid fa-arrow-right ms-1"></i>
+        </a>
+    </div>
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4">
+        {% for product in featured_products %}
+        <div class="col">
+            <div class="product-card-home">
+                <div style="position:relative; z-index:2;">
+                    {% if product.discount_price %}
+                    <span class="badge bg-danger position-absolute top-0 start-0 m-2">SALE</span>
+                    {% endif %}
+                    <button class="btn btn-light rounded-circle position-absolute top-0 end-0 m-2 p-0 shadow-sm border-0 ajax-wishlist-btn" 
+                            style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;"
+                            data-product-id="{{ product.id }}" title="Toggle Wishlist">
+                        <i class="{% if user.is_authenticated and product in user_wishlist_products %}fa-solid text-danger{% else %}fa-regular text-secondary{% endif %} fa-heart" style="transition: all 0.2s;"></i>
+                    </button>
+                </div>
+                <div class="product-img-wrap">
+                    {% if product.images.first %}
+                        <img src="{{ product.images.first.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <span style="font-size:4rem;">
+                            {% if 'spinach' in product.name|lower %}🥦
+                            {% elif 'mango' in product.name|lower %}🥭
+                            {% elif 'turmeric' in product.name|lower %}🌿
+                            {% elif 'tomato' in product.name|lower %}🍅
+                            {% elif 'honey' in product.name|lower %}🍯
+                            {% else %}🌱{% endif %}
+                        </span>
+                    {% endif %}
+                </div>
+                <div class="p-3 pb-4 product-card-content">
+                    <small class="text-success fw-bold text-uppercase d-block mb-1" style="font-size:0.7rem;letter-spacing:0.5px;">{{ product.category.name }}</small>
+                    <h6 class="fw-bold mb-2 product-title-clamp">{{ product.name }}</h6>
+                    <div class="star-rating small mb-2">
+                        {% for i in "12345" %}
+                        <i class="fa-solid fa-star {% if forloop.counter > 4 %}text-muted opacity-25{% endif %}"></i>
+                        {% endfor %}
+                        <span class="text-muted small ms-1">({{ product.reviews.count }})</span>
+                    </div>
+                    <div class="product-action-wrap">
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div>
+                                <span class="fs-5 fw-bold text-dark">Rs.{{ product.get_price }}</span>
+                                {% if product.discount_price %}
+                                <small class="text-muted text-decoration-line-through ms-1">Rs.{{ product.price }}</small>
+                                {% endif %}
+                            </div>
+                            <small class="badge {% if product.stock > 0 %}bg-success-subtle text-success{% else %}bg-light text-muted{% endif %} rounded-pill px-2 py-1">
+                                {% if product.stock > 0 %}In Stock{% else %}Out of Stock{% endif %}
+                            </small>
+                        </div>
+                        <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-organic w-100 rounded-3">
+                            <i class="fa-solid fa-cart-plus me-2"></i>View &amp; Buy
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- ── PROMO BANNER ────────────────────────────────────────────────────────── -->
+<div class="promo-banner mb-5" data-emoji="&#127807;">
+    <div class="row align-items-center">
+        <div class="col-lg-7">
+            <span class="badge bg-success px-3 py-2 mb-3 rounded-pill">For Farmers &amp; Sellers</span>
+            <h2 class="fw-bold mb-3" style="font-size:2.2rem; color:#1a5c1e;">
+                Sell Your Organic<br>Products Online
+            </h2>
+            <p class="text-muted mb-4" style="font-size:1.05rem;">
+                Join 200+ verified organic sellers. List your farm produce and reach
+                thousands of health-conscious consumers across India.
+                Zero commission for the first 3 months!
+            </p>
+            <div class="d-flex gap-3 flex-wrap">
+                <a href="{% url 'accounts:register' %}" class="btn btn-organic btn-lg rounded-pill px-5">
+                    <i class="fa-solid fa-store me-2"></i>Start Selling Today
+                </a>
+                <a href="{% url 'blog:blog_list' %}" class="btn btn-outline-success btn-lg rounded-pill px-4">
+                    Learn More
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ── TESTIMONIALS ───────────────────────────────────────────────────────── -->
+<div class="mb-5">
+    <div class="text-center mb-4">
+        <h2 class="fw-bold" style="font-size:1.8rem; color:#1B5E20;">What Our Customers Say</h2>
+        <p class="text-muted">Real reviews from real organic food lovers</p>
+    </div>
+    <div class="swiper testimonial-swiper">
+        <div class="swiper-wrapper">
+            {% for testimonial in testimonials %}
+            <div class="swiper-slide h-auto">
+                <div class="testimonial-card d-flex flex-column h-100">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="star-rating text-warning">
+                            {% for i in "12345" %}
+                                <i class="fa-solid fa-star {% if forloop.counter > testimonial.rating %}text-muted opacity-25{% endif %}"></i>
+                            {% endfor %}
+                        </div>
+                        <i class="fa-solid fa-quote-right fs-1 text-success" style="opacity: 0.15;"></i>
+                    </div>
+                    <div class="mb-4 flex-grow-1">
+                        <p class="text-secondary mb-0">
+                            "{{ testimonial.text }}"
+                        </p>
+                    </div>
+                    <div class="d-flex align-items-center gap-3 mt-auto">
+                        {% if testimonial.photo %}
+                        <img src="{{ testimonial.photo.url }}" class="rounded-circle object-fit-cover shadow-sm border border-2 border-white" style="width:46px;height:46px;flex-shrink:0;" alt="{{ testimonial.customer_name }}">
+                        {% else %}
+                        <div class="bg-success rounded-circle d-flex align-items-center justify-content-center text-white fw-bold shadow-sm"
+                             style="width:46px;height:46px;flex-shrink:0; font-size:1.2rem;">
+                            {{ testimonial.customer_name|first|upper }}
+                        </div>
+                        {% endif %}
+                        <div>
+                            <h6 class="mb-0 fw-bold">{{ testimonial.customer_name }}
+                                {% if testimonial.city %}, <span class="text-muted fw-normal">{{ testimonial.city }}</span>{% endif %}
+                            </h6>
+                            <small class="text-success fw-bold" style="font-size:0.8rem;">
+                                <i class="fa-solid fa-circle-check me-1"></i>
+                                {% if testimonial.is_verified %}Verified Customer{% else %}Customer{% endif %}
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="swiper-slide text-center text-muted w-100">
+                <p>No testimonials available yet.</p>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Add Pagination -->
+        <div class="swiper-pagination mt-4 position-relative" style="bottom: 0;"></div>
+    </div>
+</div>
+
+<!-- ── NEWSLETTER ─────────────────────────────────────────────────────────── -->
+<div class="newsletter-wrap mb-5 text-center text-white">
+    <h2 class="fw-bold mb-2" style="font-size:2rem;">Stay Fresh. Stay Organic.</h2>
+    <p class="text-white-50 mb-4 fs-5">Get weekly updates on new arrivals, seasonal produce &amp; exclusive offers.</p>
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="input-group input-group-lg">
+                <input type="email" class="form-control rounded-start-pill border-0 ps-4"
+                       placeholder="Enter your email address" style="font-size:1rem;">
+                <button class="btn fw-bold px-4 rounded-end-pill" style="background:#FFD54F;color:#1a5c1e;">
+                    Subscribe
+                </button>
+            </div>
+            <small class="text-white-50 d-block mt-2">No spam. Unsubscribe anytime.</small>
+        </div>
+    </div>
+</div>
+
+</div><!-- /container-fluid -->
+
+<style>
+@keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-20px); }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<!-- Lucide Icons JS -->
+<script src="https://unpkg.com/lucide@latest"></script>
+<!-- Swiper JS -->
+<script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize Lucide icons
+    lucide.createIcons();
+    
+    var productSwiper = new Swiper('.product-swiper', {
+        slidesPerView: 1,
+        spaceBetween: 15,
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+        },
+        navigation: {
+            nextEl: '.swiper-button-next',
+            prevEl: '.swiper-button-prev',
+        },
+        autoplay: {
+            delay: 3500,
+            disableOnInteraction: false,
+        },
+        breakpoints: {
+            576: { slidesPerView: 2, spaceBetween: 15 },
+            768: { slidesPerView: 3, spaceBetween: 20 },
+            992: { slidesPerView: 4, spaceBetween: 24 },
+        }
+    });
+    
+    var testimonialSwiper = new Swiper('.testimonial-swiper', {
+        slidesPerView: 1,
+        spaceBetween: 20,
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true,
+        },
+        autoplay: {
+            delay: 4000,
+            disableOnInteraction: false,
+        },
+        breakpoints: {
+            768: {
+                slidesPerView: 2,
+                spaceBetween: 30,
+            },
+            1024: {
+                slidesPerView: 3,
+                spaceBetween: 30,
+            },
+        }
+    });
+});
+</script>
+{% endblock %}

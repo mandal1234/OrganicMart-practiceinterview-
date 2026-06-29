@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+
+{% block title %}Shop Organic Products - OrganicMart{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Sidebar Filters -->
+    <div class="col-lg-3 mb-4">
+        <div class="card shadow-sm border-0 rounded-4 p-3">
+            <h5 class="font-weight-bold mb-3">Categories</h5>
+            <div class="list-group list-group-flush">
+                <a href="{% url 'products:product_list' %}" class="list-group-item list-group-item-action {% if not current_category %}active bg-success border-success{% endif %}">
+                    All Products
+                </a>
+                {% for cat in categories %}
+                <a href="{% url 'products:product_list' %}?category={{ cat.slug }}" class="list-group-item list-group-item-action {% if current_category == cat.slug %}active bg-success border-success{% endif %}">
+                    {{ cat.name }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Grid -->
+    <div class="col-lg-9">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h4 class="font-weight-bold">
+                {% if query %}Search Results for "{{ query }}"{% else %}Our Products{% endif %}
+            </h4>
+            <form class="d-flex" method="GET" action="{% url 'products:product_list' %}">
+                <input class="form-control me-2 rounded-pill" type="search" placeholder="Search products..." name="q" value="{{ query|default:'' }}">
+                <button class="btn btn-outline-success rounded-pill px-4" type="submit">Search</button>
+            </form>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            {% for product in page_obj %}
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 product-card rounded-4 overflow-hidden position-relative">
+                    {% if product.discount_price %}
+                    <span class="badge bg-warning position-absolute top-0 start-0 m-2 px-2 py-1 shadow-sm" style="z-index: 2;">Sale</span>
+                    {% endif %}
+                    <button class="btn btn-light rounded-circle position-absolute top-0 end-0 m-2 p-0 shadow-sm border-0 ajax-wishlist-btn" 
+                            style="width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; z-index: 2;"
+                            data-product-id="{{ product.id }}" title="Toggle Wishlist">
+                        <i class="{% if user.is_authenticated and product in user_wishlist_products %}fa-solid text-danger{% else %}fa-regular text-secondary{% endif %} fa-heart" style="transition: all 0.2s;"></i>
+                    </button>
+                    
+                    {% if product.images.first %}
+                        <img src="{{ product.images.first.image.url }}" class="card-img-top p-3" alt="{{ product.name }}" style="height: 200px; object-fit: contain; position: relative; z-index: 1;">
+                    {% else %}
+                        <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px; position: relative; z-index: 1;">
+                            <i class="fa-solid fa-leaf text-success fa-3x opacity-50"></i>
+                        </div>
+                    {% endif %}
+                    
+                    <div class="card-body product-card-content">
+                        <small class="text-success fw-bold">{{ product.category.name }}</small>
+                        <h6 class="card-title fw-bold mt-1 product-title-clamp">{{ product.name }}</h6>
+                        <div class="product-action-wrap">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <span class="fs-5 fw-bold text-dark">₹{{ product.get_price }}</span>
+                                    {% if product.discount_price %}
+                                    <small class="text-muted text-decoration-line-through ms-1">₹{{ product.price }}</small>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2 mt-3">
+                                <a href="{% url 'products:product_detail' product.slug %}" class="btn btn-outline-success rounded-pill btn-sm flex-grow-1">View</a>
+                                <button class="btn btn-organic rounded-pill btn-sm flex-grow-1 ajax-cart-btn" data-product-id="{{ product.id }}">
+                                    <i class="fa-solid fa-cart-plus"></i> Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-12 text-center py-5">
+                <i class="fa-solid fa-box-open text-muted fa-4x mb-3"></i>
+                <h5 class="text-muted">No products found.</h5>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <nav class="mt-5">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item"><a class="page-link text-success" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">Previous</a></li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    <li class="page-item {% if page_obj.number == num %}active{% endif %}">
+                        <a class="page-link {% if page_obj.number == num %}bg-success border-success text-white{% else %}text-success{% endif %}" href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">{{ num }}</a>
+                    </li>
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item"><a class="page-link text-success" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}{% if current_category %}&category={{ current_category }}{% endif %}">Next</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+
+    </div>
+</div>
+
+<style>
+    .product-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+    }
+</style>
+{% endblock %}

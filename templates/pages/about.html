@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .bg-organic-gradient {
+        background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%);
+        color: white;
+    }
+    .text-organic { color: #2e7d32; }
+    .bg-organic-light { background-color: #e8f5e9; }
+    .icon-box {
+        width: 80px; height: 80px;
+        background: #e8f5e9;
+        color: #2e7d32;
+        border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 2rem; margin: 0 auto 1.5rem;
+    }
+</style>
+
+<div class="bg-organic-gradient py-5 text-center mb-5">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold mb-3">About OrganicMart</h1>
+        <p class="lead mb-0">Nurturing Health, Sustaining Nature.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row align-items-center mb-5">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <h2 class="text-organic fw-bold mb-4">Our Story</h2>
+            <p class="text-muted">Founded with a vision to make 100% genuine organic products accessible to every household, OrganicMart started as a humble initiative connecting local farmers with health-conscious consumers. Over the years, we have grown into a trusted platform that prioritizes quality, transparency, and sustainability.</p>
+            <p class="text-muted">We believe that what goes into our bodies should be as close to nature as possible. That is why we meticulously source our products, ensuring they are free from harmful chemicals, pesticides, and synthetic additives.</p>
+        </div>
+        <div class="col-md-6">
+            <div class="bg-organic-light p-5 rounded-4 shadow-sm h-100">
+                <h3 class="text-organic fw-bold mb-3"><i class="fas fa-leaf me-2"></i> Our Mission</h3>
+                <p class="mb-0 text-muted">To empower individuals to lead healthier lives by providing authentic organic choices, while simultaneously supporting sustainable farming practices and protecting our planet for future generations.</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-center mb-5 mt-5">
+        <h2 class="text-organic fw-bold">Why Choose Us?</h2>
+        <p class="text-muted">Experience the OrganicMart difference.</p>
+    </div>
+
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 rounded-4">
+                <div class="icon-box"><i class="fas fa-check-circle"></i></div>
+                <h4 class="fw-bold">Certified Organic</h4>
+                <p class="text-muted mb-0">Every product is rigorously tested and certified by recognized authorities.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 rounded-4">
+                <div class="icon-box"><i class="fas fa-tractor"></i></div>
+                <h4 class="fw-bold">Farmer Direct</h4>
+                <p class="text-muted mb-0">We work directly with farming communities to ensure fair trade and fresh produce.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 border-0 shadow-sm p-4 rounded-4">
+                <div class="icon-box"><i class="fas fa-recycle"></i></div>
+                <h4 class="fw-bold">Eco-Friendly</h4>
+                <p class="text-muted mb-0">From packaging to logistics, we prioritize minimizing our carbon footprint.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

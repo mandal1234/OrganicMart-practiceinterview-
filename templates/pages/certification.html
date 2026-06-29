@@ -1,0 +1,70 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .text-organic { color: #2e7d32; }
+    .bg-organic-light { background-color: #e8f5e9; }
+    .cert-badge { width: 120px; height: 120px; object-fit: contain; border-radius: 50%; background: white; padding: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); }
+</style>
+
+<div class="container py-5 my-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-organic">Our Organic Promise</h1>
+        <p class="lead text-muted max-w-75 mx-auto">We take the word "Organic" seriously. Every product on our platform meets stringent national and international standards for organic farming.</p>
+    </div>
+
+    <div class="row align-items-center mb-5 pb-4">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <img src="https://images.unsplash.com/photo-1542838132-92c53300491e?auto=format&fit=crop&w=800&q=80" alt="Organic Farming" class="img-fluid rounded-4 shadow">
+        </div>
+        <div class="col-md-6 px-lg-5">
+            <h2 class="fw-bold text-organic mb-4">What Makes Us 100% Organic?</h2>
+            <ul class="list-unstyled text-muted lead">
+                <li class="mb-3"><i class="fas fa-check-circle text-organic me-2"></i> <strong>No Synthetic Pesticides:</strong> Our farmers rely on natural pest control methods.</li>
+                <li class="mb-3"><i class="fas fa-check-circle text-organic me-2"></i> <strong>Non-GMO:</strong> We strictly prohibit genetically modified organisms in our supply chain.</li>
+                <li class="mb-3"><i class="fas fa-check-circle text-organic me-2"></i> <strong>Soil Health:</strong> Crop rotation and natural compost ensure nutrient-rich, living soil.</li>
+                <li class="mb-3"><i class="fas fa-check-circle text-organic me-2"></i> <strong>No Artificial Additives:</strong> Processed goods contain no synthetic colors, flavors, or preservatives.</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="bg-organic-light rounded-4 p-5 text-center mt-5">
+        <h3 class="fw-bold text-organic mb-5">Recognized & Certified By</h3>
+        
+        <div class="row justify-content-center g-4">
+            <!-- FSSAI -->
+            <div class="col-md-4 col-sm-6">
+                <div class="d-flex flex-column align-items-center">
+                    <div class="cert-badge mb-3 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-shield-alt fa-3x text-organic"></i>
+                    </div>
+                    <h5 class="fw-bold">FSSAI Organic</h5>
+                    <p class="text-muted small">Compliant with the Food Safety and Standards Authority of India (Organic Foods) Regulations.</p>
+                </div>
+            </div>
+
+            <!-- Jaivik Bharat -->
+            <div class="col-md-4 col-sm-6">
+                <div class="d-flex flex-column align-items-center">
+                    <div class="cert-badge mb-3 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-leaf fa-3x text-organic"></i>
+                    </div>
+                    <h5 class="fw-bold">Jaivik Bharat</h5>
+                    <p class="text-muted small">Carrying the official Indian unified logo for certified organic food products.</p>
+                </div>
+            </div>
+
+            <!-- USDA -->
+            <div class="col-md-4 col-sm-6">
+                <div class="d-flex flex-column align-items-center">
+                    <div class="cert-badge mb-3 d-flex align-items-center justify-content-center">
+                        <i class="fas fa-globe-americas fa-3x text-organic"></i>
+                    </div>
+                    <h5 class="fw-bold">USDA Organic</h5>
+                    <p class="text-muted small">Select export-quality products meet the rigorous standards of the US Department of Agriculture.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

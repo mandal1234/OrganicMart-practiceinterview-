@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% block title %}Checkout – OrganicMart{% endblock %}
+
+{% block extra_css %}
+<style>
+.checkout-bg { background: #f8fdf8; min-height: 80vh; padding: 40px 0; }
+.checkout-card { background: #fff; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); padding: 30px; margin-bottom: 24px; }
+.checkout-card h5 { font-weight: 800; color: #1b5e20; border-bottom: 2px solid #e8f5e9; padding-bottom: 12px; margin-bottom: 20px; }
+.form-control:focus, .form-select:focus { border-color: #4caf50; box-shadow: 0 0 0 0.2rem rgba(76,175,80,.15); }
+.pay-method-card { border: 2px solid #e0e0e0; border-radius: 14px; padding: 16px 20px; cursor: pointer; transition: all 0.25s; user-select: none; }
+.pay-method-card:hover { border-color: #4caf50; background: #f1f8f1; }
+.pay-method-card.selected { border-color: #2e7d32; background: #e8f5e9; }
+.pay-method-icon { font-size: 1.5rem; margin-right: 12px; }
+.pay-method-label { font-weight: 700; font-size: 0.95rem; }
+.pay-method-desc { font-size: 0.78rem; color: #777; }
+.order-summary-card { background: #fff; border-radius: 20px; box-shadow: 0 4px 20px rgba(0,0,0,0.06); padding: 24px; position: sticky; top: 100px; }
+.summary-line { display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px dashed #f0f0f0; }
+.summary-line:last-child { border: none; }
+.summary-total { font-size: 1.25rem; font-weight: 900; color: #1b5e20; }
+.step-badge { background: #2e7d32; color: white; border-radius: 50%; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.85rem; margin-right: 10px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="checkout-bg">
+<div class="container">
+<div class="row g-4">
+
+    <div class="col-lg-8">
+        <form method="POST" id="checkoutForm">
+            {% csrf_token %}
+
+            <!-- Step 1: Address -->
+            <div class="checkout-card">
+                <h5><span class="step-badge">1</span>Delivery Address</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Full Name *</label>
+                        <input type="text" name="full_name" class="form-control rounded-3"
+                               value="{{ user.get_full_name|default:'' }}" required placeholder="Your full name">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold small">Mobile Number *</label>
+                        <input type="tel" name="mobile" class="form-control rounded-3"
+                               value="{{ user.phone_number|default:'' }}" required placeholder="10-digit mobile"
+                               pattern="[0-9]{10}" maxlength="10">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">Email Address *</label>
+                        <input type="email" name="email" class="form-control rounded-3"
+                               value="{{ user.email }}" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">Complete Address *</label>
+                        <textarea name="address_line" class="form-control rounded-3" rows="2" required
+                                  placeholder="House/Flat No., Street, Area, Landmark">{{ form_data.address_line|default:'' }}</textarea>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">State *</label>
+                        <select name="state" class="form-select rounded-3" required>
+                            <option value="">Select State</option>
+                            {% for state in indian_states %}
+                            <option value="{{ state }}" {% if form_data.state == state %}selected{% endif %}>{{ state }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">City *</label>
+                        <input type="text" name="city" class="form-control rounded-3"
+                               value="{{ form_data.city|default:'' }}" required placeholder="City">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold small">Pincode *</label>
+                        <input type="text" name="pincode" class="form-control rounded-3"
+                               value="{{ form_data.pincode|default:'' }}" required placeholder="6-digit pincode"
+                               pattern="[0-9]{6}" maxlength="6">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label fw-semibold small">Order Notes <span class="text-muted fw-normal">(Optional)</span></label>
+                        <textarea name="order_notes" class="form-control rounded-3" rows="2"
+                                  placeholder="Special delivery instructions...">{{ form_data.order_notes|default:'' }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Payment Method -->
+            <div class="checkout-card">
+                <h5><span class="step-badge">2</span>Select Payment Method</h5>
+                <input type="hidden" name="payment_method" id="selectedPayment" value="RAZORPAY">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <div class="pay-method-card selected" id="card-RAZORPAY" onclick="selectPayment('RAZORPAY', this)">
+                            <div class="d-flex align-items-center">
+                                <span class="pay-method-icon">💳</span>
+                                <div class="flex-grow-1">
+                                    <div class="pay-method-label">UPI / Card / Net Banking / Wallet</div>
+                                    <div class="pay-method-desc">Powered by Razorpay — India's #1 secure payment gateway</div>
+                                </div>
+                                <i class="fa-solid fa-circle-check text-success" id="check-RAZORPAY"></i>
+                            </div>
+                            <div class="d-flex gap-2 mt-3 flex-wrap" style="padding-left:2.5rem;">
+                                <span class="badge bg-light text-dark border px-2 py-1">UPI</span>
+                                <span class="badge bg-light text-dark border px-2 py-1">Visa</span>
+                                <span class="badge bg-light text-dark border px-2 py-1">Mastercard</span>
+                                <span class="badge bg-light text-dark border px-2 py-1">Rupay</span>
+                                <span class="badge bg-light text-dark border px-2 py-1">Net Banking</span>
+                                <span class="badge bg-light text-dark border px-2 py-1">Paytm</span>
+                                <span class="badge bg-light text-dark border px-2 py-1">PhonePe</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="pay-method-card" id="card-COD" onclick="selectPayment('COD', this)">
+                            <div class="d-flex align-items-center">
+                                <span class="pay-method-icon">💵</span>
+                                <div class="flex-grow-1">
+                                    <div class="pay-method-label">Cash On Delivery (COD)</div>
+                                    <div class="pay-method-desc">Pay cash when your order arrives at your door.</div>
+                                </div>
+                                <i class="fa-regular fa-circle text-muted" id="check-COD"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-3 p-3 rounded-3" style="background:#f0faf0;border:1px solid #c8e6c9;">
+                    <small class="text-success"><i class="fa-solid fa-shield-halved me-2"></i>
+                    <strong>100% Secure Payments</strong> — 256-bit SSL encryption.</small>
+                </div>
+            </div>
+
+            <div class="d-grid mb-4">
+                <button type="submit" id="placeOrderBtn" class="btn btn-organic btn-lg rounded-3 fw-bold py-3">
+                    <i class="fa-solid fa-lock me-2"></i>Proceed to Payment — Rs.{{ grand_total }}
+                </button>
+                <small class="text-center text-muted mt-2">
+                    By placing this order you agree to our <a href="#" class="text-success">Terms of Service</a>
+                </small>
+            </div>
+        </form>
+    </div>
+
+    <!-- Summary -->
+    <div class="col-lg-4">
+        <div class="order-summary-card">
+            <h5 class="fw-bold mb-4" style="color:#1b5e20;">Order Summary</h5>
+            {% for item in cart.items.all %}
+            <div class="d-flex align-items-center gap-3 mb-3 pb-3" style="border-bottom:1px solid #f5f5f5;">
+                <div class="position-relative">
+                    {% if item.product.images.first %}
+                    <img src="{{ item.product.images.first.image.url }}" style="width:52px;height:52px;object-fit:contain;border-radius:8px;background:#fafafa;padding:4px;" alt="">
+                    {% else %}
+                    <div style="width:52px;height:52px;background:#e8f5e9;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">🌱</div>
+                    {% endif %}
+                    <span class="badge bg-success position-absolute top-0 end-0" style="font-size:0.65rem;">{{ item.quantity }}</span>
+                </div>
+                <div class="flex-grow-1">
+                    <small class="fw-bold d-block" style="line-height:1.3;">{{ item.product.name }}</small>
+                    <small class="text-muted">Rs.{{ item.product.get_price }} x {{ item.quantity }}</small>
+                </div>
+                <div class="fw-bold small">Rs.{{ item.get_cost }}</div>
+            </div>
+            {% endfor %}
+            <div class="summary-line"><span class="text-muted">Subtotal</span><span class="fw-semibold">Rs.{{ subtotal }}</span></div>
+            <div class="summary-line">
+                <span class="text-muted">Shipping</span>
+                <span>{% if shipping == 0 %}<span class="text-success fw-bold">FREE</span>{% else %}Rs.{{ shipping }}{% endif %}</span>
+            </div>
+            <div class="summary-line"><span class="text-muted">GST (5%)</span><span>Rs.{{ gst }}</span></div>
+            {% if discount %}<div class="summary-line text-success"><span>Coupon Discount</span><span class="fw-bold">- Rs.{{ discount }}</span></div>{% endif %}
+            <div class="summary-line summary-total mt-2 pt-2" style="border-top:2px solid #c8e6c9;">
+                <span>Grand Total</span><span>Rs.{{ grand_total }}</span>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectPayment(method, el) {
+    document.querySelectorAll('.pay-method-card').forEach(c => c.classList.remove('selected'));
+    document.querySelectorAll('[id^="check-"]').forEach(i => { i.className = 'fa-regular fa-circle text-muted'; });
+    el.classList.add('selected');
+    const icon = document.getElementById('check-' + method);
+    if (icon) icon.className = 'fa-solid fa-circle-check text-success';
+    document.getElementById('selectedPayment').value = method;
+    const total = '{{ grand_total }}';
+    const btn = document.getElementById('placeOrderBtn');
+    btn.innerHTML = method === 'COD'
+        ? '<i class="fa-solid fa-money-bill-wave me-2"></i>Place Order (COD) — Rs.' + total
+        : '<i class="fa-solid fa-lock me-2"></i>Proceed to Payment — Rs.' + total;
+}
+document.getElementById('checkoutForm').addEventListener('submit', function() {
+    const btn = document.getElementById('placeOrderBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+});
+</script>
+{% endblock %}

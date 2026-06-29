@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .text-organic { color: #2e7d32; }
+    .accordion-button:not(.collapsed) { background-color: #e8f5e9; color: #1b5e20; font-weight: bold; }
+    .accordion-button:focus { box-shadow: none; border-color: rgba(0,0,0,.125); }
+    .bg-organic-light { background-color: #e8f5e9; }
+</style>
+
+<div class="container py-5 my-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-organic">Frequently Asked Questions</h1>
+        <p class="lead text-muted">Find answers to common questions about our products, delivery, and more.</p>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="accordion shadow-sm" id="faqAccordion">
+                
+                <!-- FAQ 1 -->
+                <div class="accordion-item border-0 border-bottom">
+                    <h2 class="accordion-header" id="headingOne">
+                        <button class="accordion-button py-4" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                            How do I know your products are genuinely organic?
+                        </button>
+                    </h2>
+                    <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted pb-4">
+                            All our products undergo stringent quality checks and are certified by recognized national and international bodies such as FSSAI, Jaivik Bharat, and USDA Organic. We trace every product back to its farm of origin to guarantee authenticity.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="accordion-item border-0 border-bottom">
+                    <h2 class="accordion-header" id="headingTwo">
+                        <button class="accordion-button collapsed py-4" type="button" data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                            What are your delivery charges and timelines?
+                        </button>
+                    </h2>
+                    <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted pb-4">
+                            Delivery charges vary based on your location and the weight of your order. Typically, standard delivery takes 2-4 business days. We offer free shipping on orders over ₹1,000. Express delivery options are available at checkout for select PIN codes.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="accordion-item border-0 border-bottom">
+                    <h2 class="accordion-header" id="headingThree">
+                        <button class="accordion-button collapsed py-4" type="button" data-bs-toggle="collapse" data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                            What is your return and refund policy?
+                        </button>
+                    </h2>
+                    <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted pb-4">
+                            We accept returns within 7 days of delivery for non-perishable items provided they are unopened and in their original packaging. Perishable items cannot be returned due to hygiene reasons. Refunds are processed within 5-7 business days to your original payment method.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="accordion-item border-0 border-bottom">
+                    <h2 class="accordion-header" id="headingFour">
+                        <button class="accordion-button collapsed py-4" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFour" aria-expanded="false" aria-controls="collapseFour">
+                            What payment methods do you accept?
+                        </button>
+                    </h2>
+                    <div id="collapseFour" class="accordion-collapse collapse" aria-labelledby="headingFour" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted pb-4">
+                            We accept all major Credit and Debit Cards, Net Banking, UPI (Google Pay, PhonePe, Paytm), and major Wallets. Cash on Delivery (COD) is also available in most service areas.
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="accordion-item border-0">
+                    <h2 class="accordion-header" id="headingFive">
+                        <button class="accordion-button collapsed py-4" type="button" data-bs-toggle="collapse" data-bs-target="#collapseFive" aria-expanded="false" aria-controls="collapseFive">
+                            Is your packaging eco-friendly?
+                        </button>
+                    </h2>
+                    <div id="collapseFive" class="accordion-collapse collapse" aria-labelledby="headingFive" data-bs-parent="#faqAccordion">
+                        <div class="accordion-body text-muted pb-4">
+                            Absolutely. Sustainability is at the core of our business. We use biodegradable, recyclable, or compostable materials for 95% of our packaging to ensure minimal impact on the environment.
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <div class="mt-5 bg-organic-light p-4 rounded-4 text-center">
+                <p class="mb-2 fw-semibold">Still have questions?</p>
+                <a href="/contact" class="text-organic fw-bold text-decoration-none">Contact our Support Team <i class="fas fa-arrow-right ms-1"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

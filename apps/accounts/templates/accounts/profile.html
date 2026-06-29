@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}My Profile - OrganicMart{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+
+    <!-- Sidebar -->
+    <div class="col-lg-3">
+        <div class="card shadow-sm border-0 rounded-4 p-4 text-center mb-3">
+            <div class="bg-success rounded-circle d-flex align-items-center justify-content-center text-white mx-auto mb-3"
+                 style="width:80px;height:80px;font-size:2rem;font-weight:700;">
+                {{ user.first_name|first|upper|default:user.username|first|upper }}
+            </div>
+            <h5 class="fw-bold mb-0">{{ user.get_full_name|default:user.username }}</h5>
+            <small class="text-muted">{{ user.get_role_display }}</small>
+            <hr>
+            <p class="text-muted small mb-0"><i class="fa-solid fa-envelope me-2 text-success"></i>{{ user.email }}</p>
+            {% if user.phone_number %}
+            <p class="text-muted small mb-0 mt-1"><i class="fa-solid fa-phone me-2 text-success"></i>{{ user.phone_number }}</p>
+            {% endif %}
+        </div>
+        <div class="list-group list-group-flush rounded-4 shadow-sm border-0 overflow-hidden">
+            <a href="{% url 'accounts:profile' %}" class="list-group-item list-group-item-action border-0 active bg-success text-white">
+                <i class="fa-regular fa-user me-2"></i> My Profile
+            </a>
+            <a href="{% url 'accounts:order_history' %}" class="list-group-item list-group-item-action border-0">
+                <i class="fa-solid fa-box me-2"></i> My Orders
+            </a>
+            <a href="{% url 'carts:cart_detail' %}" class="list-group-item list-group-item-action border-0">
+                <i class="fa-solid fa-cart-shopping me-2"></i> My Cart
+            </a>
+            {% if user.role == 'SELLER' %}
+            <a href="{% url 'products:seller_dashboard' %}" class="list-group-item list-group-item-action border-0">
+                <i class="fa-solid fa-shop me-2"></i> Seller Dashboard
+            </a>
+            {% endif %}
+            <a href="{% url 'accounts:logout' %}" class="list-group-item list-group-item-action border-0 text-danger">
+                <i class="fa-solid fa-right-from-bracket me-2"></i> Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="col-lg-9">
+        <div class="card shadow-sm border-0 rounded-4 p-4 mb-4">
+            <h4 class="fw-bold mb-4"><i class="fa-regular fa-user me-2 text-success"></i> Personal Information</h4>
+            <form method="POST">
+                {% csrf_token %}
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">First Name</label>
+                        <input type="text" name="first_name" class="form-control" value="{{ user.first_name }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Last Name</label>
+                        <input type="text" name="last_name" class="form-control" value="{{ user.last_name }}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control bg-light" value="{{ user.email }}" readonly>
+                        <small class="text-muted">Email cannot be changed.</small>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Phone Number</label>
+                        <input type="text" name="phone_number" class="form-control" value="{{ user.phone_number|default:'' }}" placeholder="+91 XXXXXXXXXX">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Account Type</label>
+                        <input type="text" class="form-control bg-light" value="{{ user.get_role_display }}" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Member Since</label>
+                        <input type="text" class="form-control bg-light" value="{{ user.date_joined|date:'F d, Y' }}" readonly>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-organic px-5">Save Changes</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Addresses Section -->
+        <div class="card shadow-sm border-0 rounded-4 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold mb-0"><i class="fa-solid fa-location-dot me-2 text-success"></i> Saved Addresses</h4>
+                <a href="#" class="btn btn-outline-success btn-sm rounded-pill"><i class="fa-solid fa-plus me-1"></i> Add Address</a>
+            </div>
+            {% if user.addresses.all %}
+                <div class="row g-3">
+                    {% for address in user.addresses.all %}
+                    <div class="col-md-6">
+                        <div class="border rounded-3 p-3 h-100 {% if address.is_default %}border-success bg-light{% endif %}">
+                            {% if address.is_default %}<span class="badge bg-success mb-2">Default</span>{% endif %}
+                            <p class="mb-1 fw-semibold">{{ address.street }}</p>
+                            <p class="mb-0 text-muted small">{{ address.city }}, {{ address.state }} – {{ address.postal_code }}</p>
+                            <p class="mb-0 text-muted small">{{ address.country }}</p>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="text-center py-4">
+                    <i class="fa-solid fa-map-location-dot text-muted fa-3x mb-3"></i>
+                    <p class="text-muted">No saved addresses yet. Add one during checkout.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,29 @@
+OrganicMart - Order Delivered!
+===============================
+
+Hi {{ order.full_name }},
+
+Your order #{{ order.order_number }} has been successfully delivered! We hope you enjoy your fresh, organic products.
+
+Order Details
+-------------
+Order Number: #{{ order.order_number }}
+
+Delivered To:
+{{ order.full_name }}
+{{ order.address_line }}
+{{ order.city }}, {{ order.state }} - {{ order.pincode }}
+
+Rate & Review
+-------------
+We'd love to hear your feedback! Rate and review the products you purchased to help other customers.
+
+Visit: {{ review_url }}
+
+Not satisfied with your order? If something isn't right, please contact our support team and we'll make it right. Your satisfaction is our priority.
+
+Thank you for shopping with us!
+
+--
+OrganicMart
+Fresh & organic groceries delivered to your doorstep.

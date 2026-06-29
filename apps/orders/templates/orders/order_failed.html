@@ -1,0 +1,28 @@
+{% extends 'base.html' %}
+{% block title %}Payment Failed – OrganicMart{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+<div class="row justify-content-center">
+<div class="col-lg-5">
+    <div class="card border-0 rounded-4 shadow-lg p-5">
+        <div style="font-size:4.5rem; margin-bottom:16px;">❌</div>
+        <h3 class="fw-bold text-danger">Payment Failed</h3>
+        <p class="text-muted mb-1">Order <strong>#{{ order.order_number }}</strong></p>
+        <p class="text-muted mb-4">Your payment could not be processed. No amount has been deducted.</p>
+        <div class="d-grid gap-3">
+            <a href="{% url 'orders:checkout' %}" class="btn btn-organic btn-lg rounded-3 fw-bold">
+                <i class="fa-solid fa-rotate-right me-2"></i>Try Again
+            </a>
+            <a href="{% url 'carts:cart_detail' %}" class="btn btn-outline-secondary rounded-3">
+                <i class="fa-solid fa-cart-shopping me-2"></i>Return to Cart
+            </a>
+        </div>
+        <div class="mt-4 p-3 rounded-3" style="background:#fff5f5; border:1px solid #ffcdd2;">
+            <small class="text-danger"><i class="fa-solid fa-circle-info me-1"></i>
+            If your account was charged, the amount will be automatically refunded within 5–7 business days.</small>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+{% endblock %}

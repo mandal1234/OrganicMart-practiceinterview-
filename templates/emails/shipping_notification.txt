@@ -1,0 +1,26 @@
+OrganicMart - Order Shipped!
+=============================
+
+Hi {{ order.full_name }},
+
+Great news! Your order #{{ order.order_number }} has been shipped and is on its way to you.
+
+Order Details
+-------------
+Order Number: #{{ order.order_number }}
+{% if order.tracking_number %}Tracking Number: {{ order.tracking_number }}
+{% endif %}
+Delivery Address:
+{{ order.full_name }}
+{{ order.address_line }}
+{{ order.city }}, {{ order.state }} - {{ order.pincode }}
+
+{% if order.tracking_number %}You can track your package using the tracking number above.
+
+{% endif %}If you have any questions about your shipment, please don't hesitate to contact our support team.
+
+Thank you for shopping with us!
+
+--
+OrganicMart
+Fresh & organic groceries delivered to your doorstep.

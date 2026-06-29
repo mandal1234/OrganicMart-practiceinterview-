@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - OrganicMart Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── Sidebar ── */
+  .dashboard-sidebar { position:fixed; left:0; top:0; bottom:0; width:260px; background:linear-gradient(180deg,#1a1a2e,#16213e); color:white; padding:30px 0; z-index:1040; overflow-y:auto; }
+  .sidebar-brand { font-size:1.3rem; font-weight:900; color:#FFD54F; padding:0 24px 30px; border-bottom:1px solid rgba(255,255,255,0.08); }
+  .sidebar-brand i { margin-right:8px; }
+  .sidebar-nav { padding-top:16px; }
+  .sidebar-link { display:flex; align-items:center; gap:12px; padding:12px 24px; color:rgba(255,255,255,0.6); text-decoration:none; font-weight:600; font-size:0.9rem; transition:all 0.2s; border-left:3px solid transparent; }
+  .sidebar-link:hover, .sidebar-link.active { color:white; background:rgba(255,255,255,0.06); border-left-color:#4CAF50; }
+  .sidebar-link i { width:20px; text-align:center; }
+  .dashboard-main { margin-left:260px; padding:30px; background:#f5f7fa; min-height:100vh; }
+
+  .btn-organic { background:linear-gradient(135deg,#2e7d32,#4CAF50); color:#fff; border:none; padding:10px 24px; border-radius:8px; font-weight:700; transition:all .2s; }
+  .btn-organic:hover { background:linear-gradient(135deg,#1b5e20,#2e7d32); color:#fff; transform:translateY(-1px); box-shadow:0 4px 14px rgba(46,125,50,.35); }
+
+  .report-card { background:#fff; border-radius:14px; box-shadow:0 2px 12px rgba(0,0,0,.06); padding:0; overflow:hidden; transition:transform .2s, box-shadow .2s; height:100%; }
+  .report-card:hover { transform:translateY(-4px); box-shadow:0 8px 28px rgba(0,0,0,.1); }
+  .report-card .report-header { padding:28px 28px 0; }
+  .report-card .report-body { padding:20px 28px 28px; }
+  .report-icon { width:60px; height:60px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; color:#fff; margin-bottom:16px; }
+  .report-card h3 { font-size:1.1rem; font-weight:800; color:#1a1a2e; margin-bottom:8px; }
+  .report-card p { font-size:.88rem; color:#777; margin-bottom:0; line-height:1.5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- ── Sidebar ── -->
+<div class="dashboard-sidebar">
+  <div class="sidebar-brand"><i class="fas fa-leaf"></i> OrganicMart Admin</div>
+  <nav class="sidebar-nav">
+    <a href="{% url 'dashboard:dashboard' %}" class="sidebar-link"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+    <a href="{% url 'dashboard:order_management' %}" class="sidebar-link"><i class="fas fa-shopping-bag"></i> Orders</a>
+    <a href="{% url 'dashboard:payment_management' %}" class="sidebar-link"><i class="fas fa-credit-card"></i> Payments</a>
+    <a href="{% url 'dashboard:customer_list' %}" class="sidebar-link"><i class="fas fa-users"></i> Customers</a>
+    <a href="{% url 'dashboard:reports' %}" class="sidebar-link active"><i class="fas fa-chart-bar"></i> Reports</a>
+  </nav>
+</div>
+
+<!-- ── Main Content ── -->
+<div class="dashboard-main">
+
+  <div class="mb-4">
+    <h1 class="fw-bold" style="font-size:1.6rem;color:#1b5e20;"><i class="fas fa-chart-bar me-2"></i>Reports &amp; Exports</h1>
+    <p class="text-muted mb-0">Download business reports in CSV format</p>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ── Daily Sales Report ── -->
+    <div class="col-lg-6">
+      <div class="report-card">
+        <div class="report-header">
+          <div class="report-icon" style="background:linear-gradient(135deg,#2e7d32,#4CAF50);">
+            <i class="fas fa-calendar-day"></i>
+          </div>
+          <h3>Daily Sales Report</h3>
+          <p>Download a detailed CSV of daily sales with order totals, payment methods, and status breakdown.</p>
+        </div>
+        <div class="report-body">
+          <form method="get" action="{% url 'dashboard:export_daily_sales' %}">
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-bold text-muted" style="font-size:.78rem;">From Date</label>
+                <input type="date" name="date_from" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-bold text-muted" style="font-size:.78rem;">To Date</label>
+                <input type="date" name="date_to" class="form-control form-control-sm" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-organic w-100">
+              <i class="fas fa-download me-2"></i>Download CSV
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Monthly Order Report ── -->
+    <div class="col-lg-6">
+      <div class="report-card">
+        <div class="report-header">
+          <div class="report-icon" style="background:linear-gradient(135deg,#5c6bc0,#3949ab);">
+            <i class="fas fa-clipboard-list"></i>
+          </div>
+          <h3>Monthly Order Report</h3>
+          <p>Export a comprehensive overview of all orders placed this month including customer details and items.</p>
+        </div>
+        <div class="report-body">
+          <p class="text-muted mb-3" style="font-size:.85rem;"><i class="fas fa-info-circle me-1"></i> This report covers the current month's orders.</p>
+          <a href="{% url 'dashboard:export_order_report' %}" class="btn btn-organic w-100">
+            <i class="fas fa-download me-2"></i>Download CSV
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── GST Report ── -->
+    <div class="col-lg-6">
+      <div class="report-card">
+        <div class="report-header">
+          <div class="report-icon" style="background:linear-gradient(135deg,#ff7043,#e64a19);">
+            <i class="fas fa-file-invoice-dollar"></i>
+          </div>
+          <h3>GST Report</h3>
+          <p>Generate a GST-compliant report with tax breakdowns, invoice numbers, and taxable amounts for filing.</p>
+        </div>
+        <div class="report-body">
+          <form method="get" action="{% url 'dashboard:export_gst_report' %}">
+            <div class="row g-2 mb-3">
+              <div class="col-6">
+                <label class="form-label fw-bold text-muted" style="font-size:.78rem;">From Date</label>
+                <input type="date" name="date_from" class="form-control form-control-sm" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label fw-bold text-muted" style="font-size:.78rem;">To Date</label>
+                <input type="date" name="date_to" class="form-control form-control-sm" required>
+              </div>
+            </div>
+            <button type="submit" class="btn btn-organic w-100">
+              <i class="fas fa-download me-2"></i>Download CSV
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Payment Report ── -->
+    <div class="col-lg-6">
+      <div class="report-card">
+        <div class="report-header">
+          <div class="report-icon" style="background:linear-gradient(135deg,#ab47bc,#8e24aa);">
+            <i class="fas fa-money-check-alt"></i>
+          </div>
+          <h3>Payment Report</h3>
+          <p>Export all payment transactions including gateway details, transaction IDs, amounts, and statuses.</p>
+        </div>
+        <div class="report-body">
+          <p class="text-muted mb-3" style="font-size:.85rem;"><i class="fas fa-info-circle me-1"></i> Includes all payment records across gateways.</p>
+          <a href="{% url 'dashboard:export_payment_report' %}" class="btn btn-organic w-100">
+            <i class="fas fa-download me-2"></i>Download CSV
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}

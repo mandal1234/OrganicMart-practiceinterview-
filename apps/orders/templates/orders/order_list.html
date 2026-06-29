@@ -1,0 +1,221 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Orders — OrganicMart{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── palette tokens ── */
+  :root {
+    --om-green:       #2e7d32;
+    --om-green-dark:  #1b5e20;
+    --om-green-light: #e8f5e9;
+    --om-green-mid:   #4CAF50;
+  }
+
+  /* ── page header ── */
+  .page-header {
+    background: linear-gradient(135deg, var(--om-green-dark), var(--om-green));
+    border-radius: 1rem;
+    padding: 2.25rem 2rem;
+    color: #fff;
+    margin-bottom: 2rem;
+  }
+  .page-header h1 { font-weight: 700; margin: 0; }
+  .order-count-badge {
+    background: rgba(255,255,255,.2);
+    font-size: .95rem;
+    padding: .35em .75em;
+    border-radius: 50rem;
+    vertical-align: middle;
+    margin-left: .5rem;
+  }
+
+  /* ── order card ── */
+  .order-card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    transition: box-shadow .25s ease, transform .25s ease;
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .order-card:hover {
+    box-shadow: 0 6px 24px rgba(0,0,0,.1);
+    transform: translateY(-3px);
+  }
+  .order-card .card-header {
+    background: var(--om-green-light);
+    border-bottom: 2px solid rgba(46,125,50,.12);
+    padding: 1rem 1.25rem;
+  }
+  .order-card .card-body { padding: 1.25rem; }
+
+  .order-number {
+    font-weight: 700;
+    color: var(--om-green-dark);
+    font-size: 1.05rem;
+  }
+  .order-date {
+    color: #6c757d;
+    font-size: .88rem;
+  }
+
+  /* ── items mini-list ── */
+  .item-pill {
+    display: inline-block;
+    background: var(--om-green-light);
+    color: var(--om-green-dark);
+    font-size: .82rem;
+    padding: .25em .65em;
+    border-radius: 50rem;
+    margin: .15rem .2rem;
+    font-weight: 500;
+  }
+
+  /* ── financial row ── */
+  .order-meta { font-size: .92rem; color: #555; }
+  .order-total {
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--om-green-dark);
+  }
+
+  /* ── empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 4rem 1rem;
+  }
+  .empty-state i {
+    font-size: 4.5rem;
+    color: #c8e6c9;
+    margin-bottom: 1rem;
+  }
+  .empty-state h4 { color: #555; font-weight: 600; }
+  .empty-state p  { color: #888; max-width: 380px; margin: .5rem auto 1.5rem; }
+
+  /* ── CTA button ── */
+  .btn-organic {
+    background: linear-gradient(135deg, var(--om-green), var(--om-green-dark));
+    color: #fff;
+    border: none;
+    border-radius: 50rem;
+    padding: .55rem 1.6rem;
+    font-weight: 600;
+    transition: opacity .2s ease, box-shadow .2s ease;
+  }
+  .btn-organic:hover,
+  .btn-organic:focus {
+    opacity: .9;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(27,94,32,.35);
+  }
+
+  /* ── status badges ── */
+  .badge-status { font-size: .78rem; padding: .35em .7em; border-radius: 50rem; text-transform: uppercase; letter-spacing: .04em; font-weight: 600; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- ═══ Page Header ═══ -->
+  <div class="page-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+    <h1>
+      <i class="fas fa-receipt me-2"></i>My Orders
+      {% if orders %}
+        <span class="order-count-badge">{{ orders|length }}</span>
+      {% endif %}
+    </h1>
+    <a href="{% url 'products:product_list' %}" class="btn btn-outline-light rounded-pill">
+      <i class="fas fa-store me-1"></i> Continue Shopping
+    </a>
+  </div>
+
+  {% if not orders %}
+  <!-- ═══ Empty State ═══ -->
+  <div class="empty-state">
+    <i class="fas fa-shopping-bag"></i>
+    <h4>No orders yet</h4>
+    <p>Looks like you haven't placed any orders. Explore our fresh organic collection and place your first order today!</p>
+    <a href="{% url 'products:product_list' %}" class="btn btn-organic btn-lg">
+      <i class="fas fa-leaf me-1"></i> Start Shopping
+    </a>
+  </div>
+
+  {% else %}
+  <!-- ═══ Order Cards ═══ -->
+  {% for order in orders %}
+  <div class="card order-card">
+    <!-- Card Header -->
+    <div class="card-header d-flex align-items-center justify-content-between flex-wrap gap-2">
+      <div>
+        <span class="order-number">
+          <i class="fas fa-hashtag me-1"></i>{{ order.order_number }}
+        </span>
+        <span class="order-date ms-2">
+          <i class="far fa-calendar-alt me-1"></i>{{ order.created_at|date:"d M Y, h:i A" }}
+        </span>
+      </div>
+      <div>
+        {% if order.status == 'PENDING' %}
+          <span class="badge bg-warning text-dark badge-status"><i class="fas fa-clock me-1"></i>Pending</span>
+        {% elif order.status == 'CONFIRMED' %}
+          <span class="badge bg-info text-dark badge-status"><i class="fas fa-check-circle me-1"></i>Confirmed</span>
+        {% elif order.status == 'SHIPPED' %}
+          <span class="badge bg-secondary badge-status"><i class="fas fa-shipping-fast me-1"></i>Shipped</span>
+        {% elif order.status == 'DELIVERED' %}
+          <span class="badge bg-success badge-status"><i class="fas fa-box-open me-1"></i>Delivered</span>
+        {% elif order.status == 'CANCELLED' %}
+          <span class="badge bg-danger badge-status"><i class="fas fa-times-circle me-1"></i>Cancelled</span>
+        {% else %}
+          <span class="badge bg-dark badge-status">{{ order.status }}</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Card Body -->
+    <div class="card-body">
+      <div class="row align-items-center">
+        <!-- Items summary -->
+        <div class="col-lg-6 mb-3 mb-lg-0">
+          <p class="mb-1 fw-semibold text-muted" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;">
+            <i class="fas fa-box me-1"></i>Items
+          </p>
+          <div>
+            {% for item in order.items.all %}
+              <span class="item-pill">{{ item.product.name }} &times; {{ item.quantity }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Payment & total -->
+        <div class="col-lg-3 mb-3 mb-lg-0">
+          <p class="order-meta mb-1">
+            <i class="fas fa-credit-card me-1"></i>
+            {% if order.payment %}
+              {{ order.get_payment_method_display }}
+            {% else %}
+              —
+            {% endif %}
+          </p>
+          <p class="order-total mb-0">
+            <i class="fas fa-rupee-sign me-1"></i>{{ order.total_amount }}
+          </p>
+        </div>
+
+        <!-- Action -->
+        <div class="col-lg-3 text-lg-end">
+          <a href="{% url 'orders:order_detail' order.order_number %}"
+             class="btn btn-organic">
+            <i class="fas fa-eye me-1"></i> View Details
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+
+</div>
+{% endblock %}

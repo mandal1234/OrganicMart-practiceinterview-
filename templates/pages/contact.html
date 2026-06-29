@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .bg-organic-light { background-color: #e8f5e9; }
+    .text-organic { color: #2e7d32; }
+    .btn-organic { background-color: #2e7d32; color: white; border: none; transition: 0.3s; }
+    .btn-organic:hover { background-color: #1b5e20; color: white; }
+    .contact-icon { width: 50px; height: 50px; background: #2e7d32; color: white; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.2rem; }
+</style>
+
+<div class="container py-5 my-5">
+    <div class="text-center mb-5">
+        <h1 class="display-5 fw-bold text-organic">Contact Us</h1>
+        <p class="lead text-muted">We'd love to hear from you. Reach out with any questions or concerns.</p>
+    </div>
+
+    <div class="row g-5 align-items-stretch">
+        <!-- Contact Info -->
+        <div class="col-lg-5">
+            <div class="bg-organic-light h-100 p-5 rounded-4 shadow-sm">
+                <h3 class="fw-bold mb-4">Get in Touch</h3>
+                
+                <div class="d-flex align-items-center mb-4">
+                    <div class="contact-icon me-3"><i class="fas fa-map-marker-alt"></i></div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Headquarters</h5>
+                        <p class="text-muted mb-0">123 Green Valley Road,<br>Andheri East, Mumbai, Maharashtra 400069, India</p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mb-4">
+                    <div class="contact-icon me-3"><i class="fas fa-phone-alt"></i></div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Phone</h5>
+                        <p class="text-muted mb-0">+91 98765 43210<br><small>Mon-Fri, 9am - 6pm IST</small></p>
+                    </div>
+                </div>
+
+                <div class="d-flex align-items-center mb-4">
+                    <div class="contact-icon me-3"><i class="fas fa-envelope"></i></div>
+                    <div>
+                        <h5 class="fw-bold mb-1">Email</h5>
+                        <p class="text-muted mb-0">support@organicmart.in<br>info@organicmart.in</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="col-lg-7">
+            <div class="card border-0 shadow-sm rounded-4 p-5 h-100">
+                <h3 class="fw-bold mb-4">Send us a Message</h3>
+                <form>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label fw-semibold">Your Name</label>
+                            <input type="text" class="form-control form-control-lg bg-light border-0" id="name" placeholder="John Doe">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="email" class="form-label fw-semibold">Email Address</label>
+                            <input type="email" class="form-control form-control-lg bg-light border-0" id="email" placeholder="john@example.com">
+                        </div>
+                        <div class="col-12">
+                            <label for="subject" class="form-label fw-semibold">Subject</label>
+                            <input type="text" class="form-control form-control-lg bg-light border-0" id="subject" placeholder="How can we help?">
+                        </div>
+                        <div class="col-12">
+                            <label for="message" class="form-label fw-semibold">Message</label>
+                            <textarea class="form-control form-control-lg bg-light border-0" id="message" rows="5" placeholder="Write your message here..."></textarea>
+                        </div>
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn btn-organic btn-lg px-5 rounded-pill"><i class="fas fa-paper-plane me-2"></i> Send Message</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

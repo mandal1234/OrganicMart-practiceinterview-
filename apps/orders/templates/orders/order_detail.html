@@ -1,0 +1,461 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order #{{ order.order_number }} — OrganicMart{% endblock %}
+
+{% block extra_css %}
+<style>
+  /* ── palette tokens ── */
+  :root {
+    --om-green:       #2e7d32;
+    --om-green-dark:  #1b5e20;
+    --om-green-light: #e8f5e9;
+    --om-green-mid:   #4CAF50;
+  }
+
+  /* ── back link ── */
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    font-weight: 600;
+    color: var(--om-green);
+    text-decoration: none;
+    margin-bottom: 1.25rem;
+    transition: color .2s;
+  }
+  .back-link:hover { color: var(--om-green-dark); }
+
+  /* ── page header ── */
+  .order-header {
+    background: linear-gradient(135deg, var(--om-green-dark), var(--om-green));
+    border-radius: 1rem;
+    padding: 2rem 2rem;
+    color: #fff;
+    margin-bottom: 2rem;
+  }
+  .order-header h1 { font-weight: 700; font-size: 1.6rem; margin: 0; }
+  .order-header .meta { font-size: .92rem; opacity: .85; margin-top: .35rem; }
+  .badge-status-lg {
+    font-size: .85rem;
+    padding: .4em .85em;
+    border-radius: 50rem;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    font-weight: 700;
+  }
+
+  /* ── tracking banner ── */
+  .tracking-banner {
+    background: var(--om-green-light);
+    border-left: 4px solid var(--om-green);
+    border-radius: .5rem;
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.75rem;
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+  }
+  .tracking-banner i { font-size: 1.4rem; color: var(--om-green); }
+  .tracking-banner .tracking-id { font-weight: 700; color: var(--om-green-dark); font-size: 1.05rem; letter-spacing: .03em; }
+
+  /* ── premium card ── */
+  .om-card {
+    border: none;
+    border-radius: 1rem;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+  .om-card .card-header {
+    background: var(--om-green-light);
+    border-bottom: 2px solid rgba(46,125,50,.1);
+    padding: 1rem 1.25rem;
+    font-weight: 700;
+    color: var(--om-green-dark);
+    font-size: 1rem;
+  }
+  .om-card .card-body { padding: 1.25rem; }
+
+  /* ── items table ── */
+  .items-table th {
+    background: #fafafa;
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: #777;
+    border-bottom: 2px solid #eee;
+  }
+  .items-table td { vertical-align: middle; font-size: .93rem; }
+  .items-table .product-name { font-weight: 600; color: #333; }
+
+  /* ── financial summary ── */
+  .fin-row { display: flex; justify-content: space-between; padding: .45rem 0; font-size: .93rem; color: #555; }
+  .fin-row.total {
+    border-top: 2px solid var(--om-green);
+    margin-top: .5rem;
+    padding-top: .75rem;
+    font-weight: 700;
+    font-size: 1.15rem;
+    color: var(--om-green-dark);
+  }
+
+  /* ── info list ── */
+  .info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: .65rem;
+    padding: .6rem 0;
+    font-size: .93rem;
+    color: #555;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .info-item:last-child { border-bottom: none; }
+  .info-item i { color: var(--om-green); margin-top: .15rem; width: 18px; text-align: center; }
+  .info-item .label { font-weight: 600; color: #333; margin-bottom: .1rem; font-size: .82rem; text-transform: uppercase; letter-spacing: .04em; }
+
+  /* ── status tracker ── */
+  .status-tracker { position: relative; padding-left: 2rem; }
+  .status-step {
+    position: relative;
+    padding-bottom: 1.75rem;
+    padding-left: .75rem;
+  }
+  .status-step:last-child { padding-bottom: 0; }
+
+  /* vertical line */
+  .status-step::before {
+    content: '';
+    position: absolute;
+    left: -2rem;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #e0e0e0;
+    margin-left: 9px;
+  }
+  .status-step:last-child::before { display: none; }
+
+  /* dot */
+  .status-step::after {
+    content: '';
+    position: absolute;
+    left: -2rem;
+    top: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #e0e0e0;
+    border: 3px solid #fff;
+    box-shadow: 0 0 0 2px #e0e0e0;
+    z-index: 1;
+  }
+
+  /* reached states */
+  .status-step.reached::before { background: var(--om-green-mid); }
+  .status-step.reached::after {
+    background: var(--om-green);
+    box-shadow: 0 0 0 2px var(--om-green-mid);
+  }
+
+  /* active (current) state */
+  .status-step.active::after {
+    background: #fff;
+    border: 4px solid var(--om-green);
+    box-shadow: 0 0 0 3px rgba(46,125,50,.25);
+    animation: pulse-dot 1.8s infinite;
+  }
+
+  @keyframes pulse-dot {
+    0%, 100% { box-shadow: 0 0 0 3px rgba(46,125,50,.25); }
+    50%      { box-shadow: 0 0 0 6px rgba(46,125,50,.12); }
+  }
+
+  .status-step .step-label {
+    font-weight: 600;
+    font-size: .92rem;
+    color: #aaa;
+  }
+  .status-step.reached .step-label,
+  .status-step.active .step-label { color: var(--om-green-dark); }
+
+  .status-step .step-sub {
+    font-size: .8rem;
+    color: #bbb;
+  }
+  .status-step.reached .step-sub,
+  .status-step.active .step-sub { color: #888; }
+
+  /* ── CTA button ── */
+  .btn-organic {
+    background: linear-gradient(135deg, var(--om-green), var(--om-green-dark));
+    color: #fff;
+    border: none;
+    border-radius: 50rem;
+    padding: .55rem 1.6rem;
+    font-weight: 600;
+    transition: opacity .2s ease, box-shadow .2s ease;
+  }
+  .btn-organic:hover,
+  .btn-organic:focus {
+    opacity: .9;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(27,94,32,.35);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- ═══ Back Link ═══ -->
+  <a href="{% url 'orders:order_list' %}" class="back-link">
+    <i class="fas fa-arrow-left"></i> Back to My Orders
+  </a>
+
+  <!-- ═══ Order Header ═══ -->
+  <div class="order-header d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <div>
+      <h1><i class="fas fa-receipt me-2"></i>Order #{{ order.order_number }}</h1>
+      <div class="meta">
+        <i class="far fa-calendar-alt me-1"></i>Placed on {{ order.created_at|date:"d M Y, h:i A" }}
+      </div>
+    </div>
+    <div>
+      {% if order.status == 'PENDING' %}
+        <span class="badge bg-warning text-dark badge-status-lg"><i class="fas fa-clock me-1"></i>Pending</span>
+      {% elif order.status == 'CONFIRMED' %}
+        <span class="badge bg-info text-dark badge-status-lg"><i class="fas fa-check-circle me-1"></i>Confirmed</span>
+      {% elif order.status == 'SHIPPED' %}
+        <span class="badge bg-secondary badge-status-lg"><i class="fas fa-shipping-fast me-1"></i>Shipped</span>
+      {% elif order.status == 'DELIVERED' %}
+        <span class="badge bg-success badge-status-lg"><i class="fas fa-box-open me-1"></i>Delivered</span>
+      {% elif order.status == 'CANCELLED' %}
+        <span class="badge bg-danger badge-status-lg"><i class="fas fa-times-circle me-1"></i>Cancelled</span>
+      {% else %}
+        <span class="badge bg-dark badge-status-lg">{{ order.status }}</span>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ═══ Tracking Banner ═══ -->
+  {% if order.tracking_number %}
+  <div class="tracking-banner">
+    <i class="fas fa-map-marker-alt"></i>
+    <div>
+      <div style="font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#666;font-weight:600;">Tracking Number</div>
+      <div class="tracking-id">{{ order.tracking_number }}</div>
+    </div>
+  </div>
+  {% endif %}
+
+  <div class="row">
+    <!-- ════════════════════════════════════════════
+         LEFT COLUMN — Items & Financials
+         ════════════════════════════════════════════ -->
+    <div class="col-lg-8">
+
+      <!-- ── Order Items ── -->
+      <div class="card om-card">
+        <div class="card-header">
+          <i class="fas fa-box me-2"></i>Order Items
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table items-table mb-0">
+              <thead>
+                <tr>
+                  <th class="ps-4">Product</th>
+                  <th class="text-center">Qty</th>
+                  <th class="text-end">Price</th>
+                  <th class="text-end pe-4">Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in order.items.all %}
+                <tr>
+                  <td class="ps-4 product-name">{{ item.product.name }}</td>
+                  <td class="text-center">{{ item.quantity }}</td>
+                  <td class="text-end">₹{{ item.price }}</td>
+                  <td class="text-end pe-4 fw-semibold">₹{{ item.line_total }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Financial Summary ── -->
+      <div class="card om-card">
+        <div class="card-header">
+          <i class="fas fa-file-invoice me-2"></i>Financial Summary
+        </div>
+        <div class="card-body">
+          <div class="fin-row">
+            <span>Subtotal</span>
+            <span>₹{{ order.subtotal }}</span>
+          </div>
+          <div class="fin-row">
+            <span>Shipping</span>
+            <span>₹{{ order.shipping_charge|default:"0.00" }}</span>
+          </div>
+          <div class="fin-row">
+            <span>GST</span>
+            <span>₹{{ order.gst_amount|default:"0.00" }}</span>
+          </div>
+          {% if order.discount_amount %}
+          <div class="fin-row" style="color:#d32f2f;">
+            <span><i class="fas fa-tag me-1"></i>Discount</span>
+            <span>− ₹{{ order.discount_amount }}</span>
+          </div>
+          {% endif %}
+          <div class="fin-row total">
+            <span>Grand Total</span>
+            <span>₹{{ order.total_amount }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════
+         RIGHT COLUMN — Address, Payment, Tracker
+         ════════════════════════════════════════════ -->
+    <div class="col-lg-4">
+
+      <!-- ── Delivery Address ── -->
+      <div class="card om-card">
+        <div class="card-header">
+          <i class="fas fa-map-marked-alt me-2"></i>Delivery Address
+        </div>
+        <div class="card-body">
+          <div class="info-item">
+            <i class="fas fa-user"></i>
+            <div>
+              <div class="label">Name</div>
+              {{ order.full_name|default:order.user.get_full_name }}
+            </div>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-home"></i>
+            <div>
+              <div class="label">Address</div>
+              {{ order.address_line_1 }}{% if order.address_line_2 %}, {{ order.address_line_2 }}{% endif %}<br>
+              {{ order.city }}, {{ order.state }} — {{ order.pincode }}
+            </div>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-phone-alt"></i>
+            <div>
+              <div class="label">Phone</div>
+              {{ order.phone }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Payment Info ── -->
+      <div class="card om-card">
+        <div class="card-header">
+          <i class="fas fa-credit-card me-2"></i>Payment Info
+        </div>
+        <div class="card-body">
+          {% if order.payment %}
+          <div class="info-item">
+            <i class="fas fa-wallet"></i>
+            <div>
+              <div class="label">Method</div>
+              {{ order.get_payment_method_display }}
+            </div>
+          </div>
+          <div class="info-item">
+            <i class="fas fa-info-circle"></i>
+            <div>
+              <div class="label">Status</div>
+              {% if order.payment.status == 'SUCCESS' or order.payment.status == 'COMPLETED' %}
+                <span class="badge bg-success">{{ order.payment.status }}</span>
+              {% elif order.payment.status == 'PENDING' %}
+                <span class="badge bg-warning text-dark">{{ order.payment.status }}</span>
+              {% elif order.payment.status == 'FAILED' %}
+                <span class="badge bg-danger">{{ order.payment.status }}</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ order.payment.status }}</span>
+              {% endif %}
+            </div>
+          </div>
+          {% if order.payment.transaction_id %}
+          <div class="info-item">
+            <i class="fas fa-receipt"></i>
+            <div>
+              <div class="label">Transaction ID</div>
+              <code style="font-size:.88rem;color:var(--om-green-dark);">{{ order.payment.transaction_id }}</code>
+            </div>
+          </div>
+          {% endif %}
+          {% else %}
+          <p class="text-muted mb-0"><i class="fas fa-exclamation-circle me-1"></i>No payment information available.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- ── Order Status Tracker ── -->
+      <div class="card om-card">
+        <div class="card-header">
+          <i class="fas fa-tasks me-2"></i>Order Progress
+        </div>
+        <div class="card-body">
+          {% with status_list="PENDING,CONFIRMED,SHIPPED,DELIVERED" %}
+          {% if order.status == 'CANCELLED' %}
+            <!-- Cancelled flow -->
+            <div class="status-tracker">
+              {% for s in status_list|cut:" " %}
+                {% with s_list=s|cut:" " %}
+                {% endwith %}
+              {% endfor %}
+              {# Show each step up to cancellation #}
+              <div class="status-step reached">
+                <div class="step-label"><i class="fas fa-clock me-1"></i>Pending</div>
+                <div class="step-sub">Order placed</div>
+              </div>
+              <div class="status-step active">
+                <div class="step-label" style="color:#d32f2f;"><i class="fas fa-times-circle me-1"></i>Cancelled</div>
+                <div class="step-sub">Order was cancelled</div>
+              </div>
+            </div>
+          {% else %}
+            <!-- Normal flow -->
+            <div class="status-tracker">
+              {# PENDING #}
+              <div class="status-step {% if order.status == 'PENDING' %}active{% elif order.status == 'CONFIRMED' or order.status == 'SHIPPED' or order.status == 'DELIVERED' %}reached{% endif %}">
+                <div class="step-label"><i class="fas fa-clock me-1"></i>Pending</div>
+                <div class="step-sub">Order received</div>
+              </div>
+
+              {# CONFIRMED #}
+              <div class="status-step {% if order.status == 'CONFIRMED' %}active{% elif order.status == 'SHIPPED' or order.status == 'DELIVERED' %}reached{% endif %}">
+                <div class="step-label"><i class="fas fa-check-circle me-1"></i>Confirmed</div>
+                <div class="step-sub">Order confirmed</div>
+              </div>
+
+              {# SHIPPED #}
+              <div class="status-step {% if order.status == 'SHIPPED' %}active{% elif order.status == 'DELIVERED' %}reached{% endif %}">
+                <div class="step-label"><i class="fas fa-shipping-fast me-1"></i>Shipped</div>
+                <div class="step-sub">On the way</div>
+              </div>
+
+              {# DELIVERED #}
+              <div class="status-step {% if order.status == 'DELIVERED' %}reached active{% endif %}">
+                <div class="step-label"><i class="fas fa-box-open me-1"></i>Delivered</div>
+                <div class="step-sub">Order completed</div>
+              </div>
+            </div>
+          {% endif %}
+          {% endwith %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}

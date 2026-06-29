@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Packing Slip - {{ order.order_number }} | OrganicMart</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; background: #f5f5f5; padding: 20px; }
+
+    .slip-container { max-width: 700px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.08); overflow: hidden; }
+
+    /* ── Header ── */
+    .slip-header { background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #fff; padding: 32px 36px; display: flex; justify-content: space-between; align-items: center; }
+    .slip-header .brand-name { font-size: 1.4rem; font-weight: 900; }
+    .slip-header .slip-title { font-size: 1.3rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+    /* ── Body ── */
+    .slip-body { padding: 32px 36px; }
+
+    /* ── Order Info ── */
+    .order-info { display: flex; justify-content: space-between; gap: 30px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 2px dashed #e0e0e0; }
+    .order-info .info-block h4 { font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; color: #2e7d32; font-weight: 800; margin-bottom: 8px; }
+    .order-info .info-block p { font-size: .9rem; line-height: 1.7; color: #555; }
+    .order-info .info-block p strong { color: #333; }
+
+    /* ── Items Table ── */
+    .items-table { width: 100%; border-collapse: collapse; margin-bottom: 24px; }
+    .items-table thead th { background: #e8f5e9; color: #1b5e20; font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; padding: 12px 16px; text-align: left; }
+    .items-table thead th:last-child { text-align: center; }
+    .items-table tbody td { padding: 14px 16px; font-size: .9rem; border-bottom: 1px solid #f0f0f0; }
+    .items-table tbody td:last-child { text-align: center; font-weight: 700; color: #1b5e20; }
+    .items-table tbody tr:last-child td { border-bottom: none; }
+
+    /* ── Checklist ── */
+    .checklist-note { background: #f9fbe7; border: 1px dashed #c5e1a5; border-radius: 8px; padding: 16px 20px; margin-bottom: 20px; }
+    .checklist-note p { font-size: .85rem; color: #558b2f; font-weight: 600; }
+    .checklist-note p i { margin-right: 6px; }
+
+    /* ── Footer ── */
+    .slip-footer { background: #fafafa; text-align: center; padding: 20px 36px; border-top: 1px solid #eee; }
+    .slip-footer p { font-size: .82rem; color: #999; }
+
+    /* ── Print Button ── */
+    .print-btn { position: fixed; bottom: 30px; right: 30px; background: linear-gradient(135deg, #2e7d32, #4CAF50); color: #fff; border: none; padding: 14px 28px; border-radius: 50px; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(46,125,50,.4); transition: all .2s; z-index: 100; }
+    .print-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(46,125,50,.5); }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .slip-container { box-shadow: none; border-radius: 0; }
+      .print-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ Print Packing Slip</button>
+
+<div class="slip-container">
+
+  <!-- Header -->
+  <div class="slip-header">
+    <div class="brand-name">🌿 OrganicMart</div>
+    <div class="slip-title">Packing Slip</div>
+  </div>
+
+  <!-- Body -->
+  <div class="slip-body">
+
+    <!-- Order Info -->
+    <div class="order-info">
+      <div class="info-block">
+        <h4>Order Details</h4>
+        <p>
+          <strong>Order #:</strong> {{ order.order_number }}<br>
+          <strong>Date:</strong> {{ order.created_at|date:"d M Y" }}<br>
+          <strong>Items:</strong> {{ order.items.count }} item{{ order.items.count|pluralize }}
+        </p>
+      </div>
+      <div class="info-block">
+        <h4>Ship To</h4>
+        <p>
+          <strong>{{ order.full_name|default:order.user.get_full_name }}</strong><br>
+          {{ order.address_line_1 }}<br>
+          {% if order.address_line_2 %}{{ order.address_line_2 }}<br>{% endif %}
+          {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
+          {{ order.country|default:"India" }}<br>
+          <strong>Mobile:</strong> {{ order.mobile|default:"-" }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Checklist Note -->
+    <div class="checklist-note">
+      <p>✅ Please verify all items are packed correctly before sealing the package.</p>
+    </div>
+
+    <!-- Items Table -->
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Product Name</th>
+          <th>Quantity</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items.all %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ item.product.name }}</td>
+          <td>{{ item.quantity }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="slip-footer">
+    <p>OrganicMart &mdash; Fresh &amp; Organic, Delivered with Care 🌱</p>
+    <p>Packed on {% now "d M Y, h:i A" %}</p>
+  </div>
+
+</div>
+
+</body>
+</html>

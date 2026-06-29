@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"><title>Order Confirmed – OrganicMart</title></head>
+<body style="margin:0;padding:0;background:#f8fdf8;font-family:Arial,sans-serif;">
+<div style="max-width:600px;margin:30px auto;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,0.08);">
+  <div style="background:linear-gradient(135deg,#2e7d32,#1b5e20);padding:40px 30px;text-align:center;">
+    <h1 style="color:#fff;margin:0;font-size:1.8rem;">Order Confirmed!</h1>
+    <p style="color:rgba(255,255,255,0.8);margin:8px 0 0;">OrganicMart — Fresh, Natural & Pure</p>
+  </div>
+  <div style="padding:30px;">
+    <p style="font-size:1rem;color:#333;">Hi <strong>{{ order.full_name }}</strong>,</p>
+    <p style="color:#555;">Thank you for shopping with OrganicMart! Your order has been confirmed and is being processed.</p>
+    <div style="background:#e8f5e9;border-radius:12px;padding:20px;margin:20px 0;text-align:center;">
+      <p style="margin:0;font-size:0.9rem;color:#555;">Order Number</p>
+      <p style="margin:8px 0 0;font-size:1.5rem;font-weight:900;color:#1b5e20;">{{ order.order_number }}</p>
+    </div>
+    <h3 style="color:#1b5e20;border-bottom:2px solid #e8f5e9;padding-bottom:8px;">Order Items</h3>
+    {% for item in order.items.all %}
+    <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px dashed #e0e0e0;">
+      <span>{{ item.product.name }} × {{ item.quantity }}</span>
+      <strong>Rs.{{ item.line_total }}</strong>
+    </div>
+    {% endfor %}
+    <table style="width:100%;margin-top:16px;">
+      <tr><td style="color:#888;padding:4px 0;">Subtotal</td><td style="text-align:right;">Rs.{{ order.subtotal }}</td></tr>
+      <tr><td style="color:#888;padding:4px 0;">Shipping</td><td style="text-align:right;">{% if order.shipping_charge == 0 %}FREE{% else %}Rs.{{ order.shipping_charge }}{% endif %}</td></tr>
+      <tr><td style="color:#888;padding:4px 0;">GST (5%)</td><td style="text-align:right;">Rs.{{ order.gst_amount }}</td></tr>
+      {% if order.discount_amount %}<tr><td style="color:#2e7d32;padding:4px 0;">Discount</td><td style="text-align:right;color:#2e7d32;">- Rs.{{ order.discount_amount }}</td></tr>{% endif %}
+      <tr><td style="font-weight:900;font-size:1.1rem;color:#1b5e20;padding:8px 0 0;">Grand Total</td><td style="text-align:right;font-weight:900;font-size:1.1rem;color:#1b5e20;">Rs.{{ order.total_amount }}</td></tr>
+    </table>
+    <h3 style="color:#1b5e20;border-bottom:2px solid #e8f5e9;padding-bottom:8px;margin-top:24px;">Delivery Address</h3>
+    <p style="color:#555;margin:0;">{{ order.address_line }}, {{ order.city }}, {{ order.state }} – {{ order.pincode }}</p>
+    <p style="color:#888;margin:4px 0 0;font-size:0.9rem;">Mobile: {{ order.mobile }}</p>
+    <div style="margin-top:30px;text-align:center;">
+      <p style="color:#555;">If you have any questions, reply to this email or contact us at support@organicmart.com</p>
+      <p style="color:#2e7d32;font-weight:bold;">Thank you for choosing organic! 🌱</p>
+    </div>
+  </div>
+  <div style="background:#f5f5f5;padding:16px;text-align:center;">
+    <small style="color:#999;">OrganicMart | Fresh, Natural & Pure | Unsubscribe</small>
+  </div>
+</div>
+</body>
+</html>

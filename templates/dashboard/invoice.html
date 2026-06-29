@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Invoice - {{ order.order_number }} | OrganicMart</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; background: #f5f5f5; padding: 20px; }
+
+    .invoice-container { max-width: 800px; margin: 0 auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,.08); overflow: hidden; }
+
+    /* ── Header ── */
+    .invoice-header { background: linear-gradient(135deg, #2e7d32, #1b5e20); color: #fff; padding: 36px 40px; display: flex; justify-content: space-between; align-items: flex-start; }
+    .invoice-header .brand { display: flex; align-items: center; gap: 12px; }
+    .invoice-header .brand-icon { font-size: 2rem; }
+    .invoice-header .brand-name { font-size: 1.6rem; font-weight: 900; letter-spacing: -0.5px; }
+    .invoice-header .brand-tagline { font-size: .8rem; opacity: .8; margin-top: 2px; }
+    .invoice-header .invoice-meta { text-align: right; }
+    .invoice-header .invoice-title { font-size: 1.8rem; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
+    .invoice-header .invoice-number { font-size: .9rem; opacity: .85; margin-top: 4px; }
+
+    /* ── Body ── */
+    .invoice-body { padding: 36px 40px; }
+
+    /* ── Info Grid ── */
+    .info-grid { display: flex; justify-content: space-between; gap: 40px; margin-bottom: 32px; }
+    .info-block h4 { font-size: .72rem; text-transform: uppercase; letter-spacing: 1px; color: #2e7d32; font-weight: 800; margin-bottom: 10px; border-bottom: 2px solid #e8f5e9; padding-bottom: 6px; }
+    .info-block p { font-size: .88rem; line-height: 1.7; color: #555; margin: 0; }
+    .info-block p strong { color: #333; }
+
+    /* ── Table ── */
+    .invoice-table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
+    .invoice-table thead th { background: #e8f5e9; color: #1b5e20; font-size: .75rem; text-transform: uppercase; letter-spacing: .5px; font-weight: 700; padding: 12px 16px; text-align: left; }
+    .invoice-table thead th:last-child, .invoice-table thead th:nth-child(3), .invoice-table thead th:nth-child(4) { text-align: right; }
+    .invoice-table tbody td { padding: 12px 16px; font-size: .88rem; border-bottom: 1px solid #f0f0f0; }
+    .invoice-table tbody td:last-child, .invoice-table tbody td:nth-child(3), .invoice-table tbody td:nth-child(4) { text-align: right; }
+    .invoice-table tbody tr:last-child td { border-bottom: none; }
+
+    /* ── Summary ── */
+    .invoice-summary { display: flex; justify-content: flex-end; margin-bottom: 32px; }
+    .summary-table { width: 320px; }
+    .summary-table tr td { padding: 8px 0; font-size: .9rem; }
+    .summary-table tr td:first-child { color: #777; font-weight: 600; }
+    .summary-table tr td:last-child { text-align: right; font-weight: 700; color: #333; }
+    .summary-table tr.discount td:last-child { color: #e53935; }
+    .summary-table tr.grand-total td { font-size: 1.15rem; color: #1b5e20; border-top: 2px solid #2e7d32; padding-top: 14px; }
+    .summary-table tr.grand-total td:first-child { font-weight: 800; }
+
+    /* ── Footer ── */
+    .invoice-footer { background: #fafafa; text-align: center; padding: 24px 40px; border-top: 1px solid #eee; }
+    .invoice-footer p { font-size: .85rem; color: #888; }
+    .invoice-footer .thank-you { color: #2e7d32; font-weight: 700; font-size: 1rem; margin-bottom: 4px; }
+
+    /* ── Print Button ── */
+    .print-btn { position: fixed; bottom: 30px; right: 30px; background: linear-gradient(135deg, #2e7d32, #4CAF50); color: #fff; border: none; padding: 14px 28px; border-radius: 50px; font-size: 1rem; font-weight: 700; cursor: pointer; box-shadow: 0 6px 20px rgba(46,125,50,.4); transition: all .2s; z-index: 100; }
+    .print-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(46,125,50,.5); }
+
+    @media print {
+      body { background: #fff; padding: 0; }
+      .invoice-container { box-shadow: none; border-radius: 0; }
+      .print-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+<button class="print-btn" onclick="window.print()">🖨️ Print Invoice</button>
+
+<div class="invoice-container">
+
+  <!-- Header -->
+  <div class="invoice-header">
+    <div class="brand">
+      <div>
+        <div class="brand-name">🌿 OrganicMart</div>
+        <div class="brand-tagline">Fresh &amp; Organic, Delivered to You</div>
+      </div>
+    </div>
+    <div class="invoice-meta">
+      <div class="invoice-title">Invoice</div>
+      <div class="invoice-number">#{{ order.order_number }}</div>
+      <div class="invoice-number">{{ order.created_at|date:"d M Y" }}</div>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="invoice-body">
+
+    <!-- Info Grid -->
+    <div class="info-grid">
+      <div class="info-block">
+        <h4>Bill To</h4>
+        <p>
+          <strong>{{ order.full_name|default:order.user.get_full_name }}</strong><br>
+          {{ order.address_line_1 }}<br>
+          {% if order.address_line_2 %}{{ order.address_line_2 }}<br>{% endif %}
+          {{ order.city }}, {{ order.state }} - {{ order.pincode }}<br>
+          {{ order.country|default:"India" }}
+        </p>
+      </div>
+      <div class="info-block">
+        <h4>Contact Details</h4>
+        <p>
+          <strong>Mobile:</strong> {{ order.mobile|default:"-" }}<br>
+          <strong>Email:</strong> {{ order.user.email|default:"-" }}
+        </p>
+      </div>
+      <div class="info-block" style="text-align:right;">
+        <h4>Invoice Details</h4>
+        <p>
+          <strong>Invoice #:</strong> {{ order.order_number }}<br>
+          <strong>Date:</strong> {{ order.created_at|date:"d M Y" }}<br>
+          <strong>Status:</strong> {{ order.get_status_display }}<br>
+          <strong>Payment:</strong> {{ order.payment_method }}
+        </p>
+      </div>
+    </div>
+
+    <!-- Items Table -->
+    <table class="invoice-table">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Product</th>
+          <th>Qty</th>
+          <th>Unit Price</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for item in order.items.all %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ item.product.name }}</td>
+          <td style="text-align:right;">{{ item.quantity }}</td>
+          <td>₹{{ item.price|floatformat:2 }}</td>
+          <td>₹{{ item.line_total|floatformat:2 }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <!-- Financial Summary -->
+    <div class="invoice-summary">
+      <table class="summary-table">
+        <tr>
+          <td>Subtotal</td>
+          <td>₹{{ order.subtotal|floatformat:2 }}</td>
+        </tr>
+        <tr>
+          <td>Shipping Charges</td>
+          <td>₹{{ order.shipping_charge|floatformat:2 }}</td>
+        </tr>
+        <tr>
+          <td>GST (5%)</td>
+          <td>₹{{ order.gst|floatformat:2 }}</td>
+        </tr>
+        {% if order.discount %}
+        <tr class="discount">
+          <td>Discount</td>
+          <td>- ₹{{ order.discount|floatformat:2 }}</td>
+        </tr>
+        {% endif %}
+        <tr class="grand-total">
+          <td>Grand Total</td>
+          <td>₹{{ order.grand_total|floatformat:2 }}</td>
+        </tr>
+      </table>
+    </div>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="invoice-footer">
+    <p class="thank-you">🌱 Thank you for shopping organic!</p>
+    <p>This is a computer-generated invoice and does not require a signature.</p>
+  </div>
+
+</div>
+
+</body>
+</html>

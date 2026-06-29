@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .bg-organic-gradient { background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%); color: white; }
+    .text-organic { color: #2e7d32; }
+    .bg-organic-light { background-color: #e8f5e9; }
+    .btn-organic { background-color: #2e7d32; color: white; border: none; transition: 0.3s; }
+    .btn-organic:hover { background-color: #1b5e20; color: white; }
+    .career-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important; transition: all 0.3s ease; }
+</style>
+
+<div class="bg-organic-gradient py-5 text-center mb-5">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold mb-3">Join Our Team</h1>
+        <p class="lead mb-0">Grow your career while helping the world eat healthier.</p>
+    </div>
+</div>
+
+<div class="container mb-5">
+    <div class="row mb-5 text-center">
+        <div class="col-lg-8 mx-auto">
+            <h2 class="text-organic fw-bold mb-4">Life at OrganicMart</h2>
+            <p class="text-muted lead">We are a passionate team of innovators, foodies, and sustainability advocates. Working with us means you are part of a movement to bring healthy, chemical-free food to millions while supporting the hard-working farmers who grow it. We offer a collaborative environment, competitive benefits, and a chance to make a real impact.</p>
+        </div>
+    </div>
+
+    <h3 class="fw-bold mb-4 border-bottom pb-2">Open Positions</h3>
+    
+    <div class="row g-4">
+        <!-- Position 1 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 career-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-organic-light text-organic px-3 py-2 rounded-pill"><i class="fas fa-leaf me-1"></i> Agriculture</span>
+                    <small class="text-muted"><i class="fas fa-map-marker-alt"></i> Remote / Field</small>
+                </div>
+                <h4 class="fw-bold mb-3">Agricultural Expert</h4>
+                <p class="text-muted mb-4">Work directly with our partner farmers to ensure organic farming standards are met. Provide guidance on sustainable practices and soil health.</p>
+                <a href="#" class="btn btn-organic mt-auto w-100 rounded-pill py-2">Apply Now</a>
+            </div>
+        </div>
+
+        <!-- Position 2 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 career-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-organic-light text-organic px-3 py-2 rounded-pill"><i class="fas fa-laptop me-1"></i> E-commerce</span>
+                    <small class="text-muted"><i class="fas fa-map-marker-alt"></i> Mumbai, HQ</small>
+                </div>
+                <h4 class="fw-bold mb-3">E-commerce Manager</h4>
+                <p class="text-muted mb-4">Oversee our online storefront, manage product listings, optimize customer journeys, and drive our digital sales strategy.</p>
+                <a href="#" class="btn btn-organic mt-auto w-100 rounded-pill py-2">Apply Now</a>
+            </div>
+        </div>
+
+        <!-- Position 3 -->
+        <div class="col-md-6 col-lg-4">
+            <div class="card h-100 border-0 shadow-sm rounded-4 p-4 career-card">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <span class="badge bg-organic-light text-organic px-3 py-2 rounded-pill"><i class="fas fa-truck me-1"></i> Logistics</span>
+                    <small class="text-muted"><i class="fas fa-map-marker-alt"></i> Multiple Cities</small>
+                </div>
+                <h4 class="fw-bold mb-3">Delivery Partner</h4>
+                <p class="text-muted mb-4">Be the face of OrganicMart! Ensure timely, safe, and eco-friendly delivery of our organic goods directly to our customers' doorsteps.</p>
+                <a href="#" class="btn btn-organic mt-auto w-100 rounded-pill py-2">Apply Now</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

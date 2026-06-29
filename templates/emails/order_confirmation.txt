@@ -1,0 +1,25 @@
+OrganicMart - Order Confirmation
+
+Hi {{ order.full_name }},
+
+Your order has been confirmed!
+
+Order Number: {{ order.order_number }}
+
+ITEMS ORDERED:
+{% for item in order.items.all %}
+- {{ item.product.name }} x {{ item.quantity }} = Rs.{{ item.line_total }}
+{% endfor %}
+
+Subtotal:    Rs.{{ order.subtotal }}
+Shipping:    Rs.{{ order.shipping_charge }}
+GST (5%):    Rs.{{ order.gst_amount }}
+Grand Total: Rs.{{ order.total_amount }}
+
+DELIVERY ADDRESS:
+{{ order.address_line }}
+{{ order.city }}, {{ order.state }} - {{ order.pincode }}
+Mobile: {{ order.mobile }}
+
+Thank you for choosing OrganicMart!
+support@organicmart.com

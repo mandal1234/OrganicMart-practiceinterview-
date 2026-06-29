@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Account – OrganicMart{% endblock %}
+
+{% block extra_css %}
+<style>
+    .auth-bg {
+        min-height: calc(100vh - 80px);
+        background: linear-gradient(135deg, #E8F5E9 0%, #F9FBE7 60%, #C8E6C9 100%);
+        display: flex;
+        align-items: center;
+    }
+    .auth-card {
+        background: rgba(255,255,255,0.97);
+        border-radius: 24px;
+        box-shadow: 0 20px 60px rgba(46,125,50,0.12);
+    }
+    .auth-side {
+        background: linear-gradient(160deg, #1B5E20, #388E3C);
+        border-radius: 24px 0 0 24px;
+        color: white;
+        padding: 50px 40px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+    .role-card {
+        border: 2px solid #e0e0e0;
+        border-radius: 12px;
+        padding: 16px;
+        cursor: pointer;
+        transition: all 0.2s;
+        text-align: center;
+    }
+    .role-card:hover, .role-card.selected {
+        border-color: #4CAF50;
+        background: #f1f8f1;
+    }
+    .role-card input[type=radio] { display: none; }
+    .form-control:focus {
+        border-color: #4CAF50;
+        box-shadow: 0 0 0 0.2rem rgba(76,175,80,.15);
+    }
+    .strength-bar { height: 4px; border-radius: 2px; transition: all 0.3s; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-bg py-5" style="margin: -1.5rem -12px; padding: 3rem 12px !important;">
+<div class="container">
+<div class="row justify-content-center">
+<div class="col-xl-10 col-lg-11">
+
+    <div class="card auth-card overflow-hidden border-0">
+        <div class="row g-0">
+
+            <!-- Left decorative panel -->
+            <div class="col-lg-4 auth-side d-none d-lg-flex">
+                <div>
+                    <div class="mb-4" style="font-size: 55px;">🌱</div>
+                    <h2 class="fw-bold mb-3">Join OrganicMart</h2>
+                    <p class="text-white-50 mb-4">Create your free account and start your organic journey today.</p>
+                    <div class="d-flex flex-column gap-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
+                                <i class="fa-solid fa-user text-dark small"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold">Customer Account</div>
+                                <small class="text-white-50">Shop & track orders</small>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="bg-warning rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;">
+                                <i class="fa-solid fa-store text-dark small"></i>
+                            </div>
+                            <div>
+                                <div class="fw-semibold">Seller Account</div>
+                                <small class="text-white-50">List & sell products</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right registration form -->
+            <div class="col-lg-8">
+                <div class="p-5">
+                    <div class="text-center mb-4">
+                        <i class="fa-solid fa-seedling text-success" style="font-size: 2.2rem;"></i>
+                        <h3 class="fw-bold mt-2 mb-1">Create Your Account</h3>
+                        <p class="text-muted small">Already have an account? <a href="{% url 'accounts:login' %}" class="text-success fw-bold text-decoration-none">Sign in</a></p>
+                    </div>
+
+                    <!-- Account Type Selector -->
+                    <div class="row g-3 mb-4">
+                        <div class="col-6">
+                            <label class="role-card selected w-100" id="card-customer" onclick="selectRole('CUSTOMER')">
+                                <input type="radio" name="role_display" value="CUSTOMER" checked>
+                                <i class="fa-solid fa-user text-success fs-4 d-block mb-1"></i>
+                                <div class="fw-bold">Customer</div>
+                                <small class="text-muted">I want to shop</small>
+                            </label>
+                        </div>
+                        <div class="col-6">
+                            <label class="role-card w-100" id="card-seller" onclick="selectRole('SELLER')">
+                                <input type="radio" name="role_display" value="SELLER">
+                                <i class="fa-solid fa-store text-success fs-4 d-block mb-1"></i>
+                                <div class="fw-bold">Seller</div>
+                                <small class="text-muted">I want to sell</small>
+                            </label>
+                        </div>
+                    </div>
+
+                    {% if form.errors %}
+                    <div class="alert alert-danger rounded-3 py-2 small">
+                        <i class="fa-solid fa-triangle-exclamation me-2"></i>
+                        Please correct the errors below.
+                    </div>
+                    {% endif %}
+
+                    <form method="POST" novalidate id="registerForm">
+                        {% csrf_token %}
+                        <!-- Hidden role field driven by JS -->
+                        <input type="hidden" name="role" id="roleField" value="CUSTOMER">
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">First Name</label>
+                                <input type="text" name="first_name" class="form-control rounded-3"
+                                       value="{{ form.first_name.value|default:'' }}" placeholder="John">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Last Name</label>
+                                <input type="text" name="last_name" class="form-control rounded-3"
+                                       value="{{ form.last_name.value|default:'' }}" placeholder="Doe">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Username *</label>
+                                <input type="text" name="username" class="form-control rounded-3 {% if form.username.errors %}is-invalid{% endif %}"
+                                       value="{{ form.username.value|default:'' }}" placeholder="johndoe123" required autocomplete="username">
+                                {% if form.username.errors %}
+                                <div class="invalid-feedback">{{ form.username.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label fw-semibold small">Email Address *</label>
+                                <input type="email" name="email" class="form-control rounded-3 {% if form.email.errors %}is-invalid{% endif %}"
+                                       value="{{ form.email.value|default:'' }}" placeholder="john@example.com" required>
+                                {% if form.email.errors %}
+                                <div class="invalid-feedback">{{ form.email.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Password *</label>
+                                <input type="password" name="password1" id="pwd1" class="form-control rounded-3 {% if form.password1.errors %}is-invalid{% endif %}"
+                                       placeholder="Min. 8 characters" required autocomplete="new-password"
+                                       oninput="checkStrength(this.value)">
+                                {% if form.password1.errors %}
+                                <div class="invalid-feedback">{{ form.password1.errors.0 }}</div>
+                                {% endif %}
+                                <div class="progress mt-2" style="height:4px;">
+                                    <div class="progress-bar strength-bar" id="strengthBar" style="width:0%"></div>
+                                </div>
+                                <small class="text-muted" id="strengthText"></small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold small">Confirm Password *</label>
+                                <input type="password" name="password2" class="form-control rounded-3 {% if form.password2.errors %}is-invalid{% endif %}"
+                                       placeholder="Repeat password" required autocomplete="new-password">
+                                {% if form.password2.errors %}
+                                <div class="invalid-feedback">{{ form.password2.errors.0 }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" id="agreeTerms" required>
+                                    <label class="form-check-label small text-muted" for="agreeTerms">
+                                        I agree to the <a href="#" class="text-success text-decoration-none">Terms of Service</a> and <a href="#" class="text-success text-decoration-none">Privacy Policy</a>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-organic btn-lg rounded-3 fw-bold">
+                                <i class="fa-solid fa-user-plus me-2"></i>Create Account
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+</div>
+</div>
+
+<script>
+function selectRole(role) {
+    document.getElementById('roleField').value = role;
+    document.getElementById('card-customer').classList.toggle('selected', role === 'CUSTOMER');
+    document.getElementById('card-seller').classList.toggle('selected', role === 'SELLER');
+}
+
+function checkStrength(pwd) {
+    const bar = document.getElementById('strengthBar');
+    const txt = document.getElementById('strengthText');
+    let score = 0;
+    if (pwd.length >= 8) score++;
+    if (/[A-Z]/.test(pwd)) score++;
+    if (/[0-9]/.test(pwd)) score++;
+    if (/[^A-Za-z0-9]/.test(pwd)) score++;
+
+    const levels = [
+        { pct: '25%', cls: 'bg-danger',  label: 'Weak' },
+        { pct: '50%', cls: 'bg-warning', label: 'Fair' },
+        { pct: '75%', cls: 'bg-info',    label: 'Good' },
+        { pct: '100%',cls: 'bg-success', label: 'Strong' },
+    ];
+    if (pwd.length === 0) { bar.style.width = '0%'; txt.textContent = ''; return; }
+    const lvl = levels[Math.max(0, score - 1)];
+    bar.style.width = lvl.pct;
+    bar.className = 'progress-bar strength-bar ' + lvl.cls;
+    txt.textContent = lvl.label;
+    txt.className = 'small ' + lvl.cls.replace('bg-', 'text-');
+}
+</script>
+{% endblock %}

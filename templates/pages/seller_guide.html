@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    .bg-organic-gradient { background: linear-gradient(135deg, #2e7d32 0%, #1b5e20 100%); color: white; }
+    .text-organic { color: #2e7d32; }
+    .bg-organic-light { background-color: #e8f5e9; }
+    .btn-organic { background-color: #2e7d32; color: white; border: none; transition: 0.3s; }
+    .btn-organic:hover { background-color: #1b5e20; color: white; }
+    .step-number { width: 60px; height: 60px; background: #2e7d32; color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.8rem; font-weight: bold; margin: 0 auto 1rem; border: 4px solid #e8f5e9; }
+    .step-card { border: none; border-radius: 1rem; transition: transform 0.3s; }
+    .step-card:hover { transform: translateY(-5px); }
+</style>
+
+<div class="bg-organic-gradient py-5 text-center mb-5">
+    <div class="container py-5">
+        <h1 class="display-4 fw-bold mb-3">Sell on OrganicMart</h1>
+        <p class="lead mb-4">Reach millions of health-conscious customers across India. Partner with us and grow your organic business.</p>
+        <a href="#" class="btn btn-organic btn-lg fw-bold rounded-pill px-5 border border-white">Start Selling Today</a>
+    </div>
+</div>
+
+<div class="container mb-5 pb-5">
+    <div class="text-center mb-5">
+        <h2 class="text-organic fw-bold">How It Works</h2>
+        <p class="text-muted">A simple, transparent process to get your products online.</p>
+    </div>
+
+    <div class="row g-4 position-relative">
+        <!-- Connecting Line (hidden on small screens) -->
+        <div class="d-none d-lg-block position-absolute" style="top: 30px; left: 10%; right: 10%; height: 4px; background-color: #e8f5e9; z-index: 0;"></div>
+        
+        <!-- Step 1 -->
+        <div class="col-md-6 col-lg-3 text-center position-relative z-1">
+            <div class="step-number shadow-sm">1</div>
+            <div class="card step-card bg-organic-light h-100 p-4">
+                <h4 class="fw-bold text-organic">Register</h4>
+                <p class="text-muted mb-0">Create your seller account with basic business details, GSTIN, and bank account information.</p>
+            </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="col-md-6 col-lg-3 text-center position-relative z-1">
+            <div class="step-number shadow-sm">2</div>
+            <div class="card step-card bg-organic-light h-100 p-4">
+                <h4 class="fw-bold text-organic">Get Certified</h4>
+                <p class="text-muted mb-0">Upload your organic certifications (FSSAI, NPOP, etc.). Our QA team will verify your credentials.</p>
+            </div>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="col-md-6 col-lg-3 text-center position-relative z-1">
+            <div class="step-number shadow-sm">3</div>
+            <div class="card step-card bg-organic-light h-100 p-4">
+                <h4 class="fw-bold text-organic">List Products</h4>
+                <p class="text-muted mb-0">Upload product images, descriptions, and set your prices using our easy-to-use seller dashboard.</p>
+            </div>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="col-md-6 col-lg-3 text-center position-relative z-1">
+            <div class="step-number shadow-sm">4</div>
+            <div class="card step-card bg-organic-light h-100 p-4">
+                <h4 class="fw-bold text-organic">Earn</h4>
+                <p class="text-muted mb-0">Receive orders, pack them using our guidelines, and get paid securely directly to your bank account.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="bg-organic-light py-5">
+    <div class="container text-center py-4">
+        <h2 class="fw-bold text-organic mb-4">Why Partner With Us?</h2>
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <i class="fas fa-chart-line fa-3x text-organic mb-3"></i>
+                <h5 class="fw-bold">Zero Listing Fees</h5>
+                <p class="text-muted">List your entire catalogue for free. You only pay a small commission when you make a sale.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-truck-loading fa-3x text-organic mb-3"></i>
+                <h5 class="fw-bold">Easy Shipping</h5>
+                <p class="text-muted">Leverage our logistics network. We pick up from your farm or warehouse and deliver to the customer.</p>
+            </div>
+            <div class="col-md-4">
+                <i class="fas fa-headset fa-3x text-organic mb-3"></i>
+                <h5 class="fw-bold">Seller Support</h5>
+                <p class="text-muted">Get access to dedicated account managers and 24/7 seller support to help you grow.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

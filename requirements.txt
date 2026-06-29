@@ -1,0 +1,28 @@
+# ── Django & Core ─────────────────────────────────────────────────────────────
+Django>=5.0,<6.0
+python-dotenv
+Pillow
+psycopg2-binary
+
+# ── REST Framework & Auth ─────────────────────────────────────────────────────
+djangorestframework
+djangorestframework-simplejwt
+django-cors-headers
+
+# ── Forms & Editor ────────────────────────────────────────────────────────────
+django-widget-tweaks
+django-ckeditor
+
+# ── Payments ─────────────────────────────────────────────────────────────────
+razorpay
+setuptools
+
+# ── AI ───────────────────────────────────────────────────────────────────────
+google-generativeai
+
+# ── Production Server ─────────────────────────────────────────────────────────
+gunicorn
+whitenoise
+
+# ── Dev Tools (remove in production) ─────────────────────────────────────────
+# django-debug-toolbar

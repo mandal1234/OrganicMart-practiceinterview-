@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Complete Your Payment – OrganicMart{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+<div class="row justify-content-center">
+<div class="col-lg-6">
+    <div class="card border-0 rounded-4 shadow-lg p-4 text-center">
+        <div style="font-size:3rem; margin-bottom:10px;">💳</div>
+        <h4 class="fw-bold">Completing Your Payment</h4>
+        <p class="text-muted mb-4">Order #{{ order.order_number }} — Rs.{{ order.total_amount }}</p>
+        <button id="rzp-btn" class="btn btn-organic btn-lg rounded-3 fw-bold px-5">
+            <i class="fa-solid fa-lock me-2"></i>Pay Now — Rs.{{ order.total_amount }}
+        </button>
+        <div class="mt-3">
+            <small class="text-muted"><i class="fa-solid fa-shield-halved text-success me-1"></i>Secure payment via Razorpay</small>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+
+<form id="rzp-form" method="POST" action="{% url 'orders:razorpay_verify' %}">
+    {% csrf_token %}
+    <input type="hidden" name="razorpay_payment_id" id="rzp_payment_id">
+    <input type="hidden" name="razorpay_order_id" id="rzp_order_id">
+    <input type="hidden" name="razorpay_signature" id="rzp_signature">
+    <input type="hidden" name="order_number" value="{{ order.order_number }}">
+</form>
+
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+const options = {
+    key: '{{ rz_key }}',
+    amount: '{{ amount_paise }}',
+    currency: 'INR',
+    name: 'OrganicMart',
+    description: 'Order #{{ order.order_number }}',
+    order_id: '{{ rz_order_id }}',
+    prefill: {
+        name: '{{ order.full_name }}',
+        email: '{{ order.email }}',
+        contact: '{{ order.mobile }}',
+    },
+    theme: { color: '#2e7d32' },
+    handler: function(response) {
+        document.getElementById('rzp_payment_id').value = response.razorpay_payment_id;
+        document.getElementById('rzp_order_id').value = response.razorpay_order_id;
+        document.getElementById('rzp_signature').value = response.razorpay_signature;
+        document.getElementById('rzp-form').submit();
+    },
+    modal: {
+        ondismiss: function() {
+            window.location.href = '{% url "orders:order_failed" order.order_number %}';
+        }
+    }
+};
+const rzp = new Razorpay(options);
+document.getElementById('rzp-btn').onclick = function(e) { rzp.open(); e.preventDefault(); };
+// Auto-open on page load
+window.onload = function() { rzp.open(); };
+</script>
+{% endblock %}
