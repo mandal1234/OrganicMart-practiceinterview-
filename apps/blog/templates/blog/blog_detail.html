@@ -76,11 +76,47 @@
 </div>
 
 <style>
+    /* Professional Blog Typography & Styling */
+    .blog-content {
+        font-family: 'Georgia', serif; /* A professional reading font if desired, or keep sans-serif */
+        font-size: 1.15rem;
+        color: #333;
+    }
+    .blog-content p {
+        margin-bottom: 1.5rem;
+        line-height: 1.8;
+    }
+    .blog-content h1, .blog-content h2, .blog-content h3, .blog-content h4 {
+        margin-top: 2.5rem;
+        margin-bottom: 1rem;
+        font-weight: 700;
+        color: #1a5c1e;
+    }
     .blog-content img {
         max-width: 100%;
-        height: auto;
-        border-radius: 10px;
-        margin: 20px 0;
+        height: auto !important; /* Force auto height so it doesn't squish */
+        display: block;
+        border-radius: 12px;
+        margin: 2.5rem auto;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+    }
+    .blog-content ul, .blog-content ol {
+        margin-bottom: 1.5rem;
+        padding-left: 2rem;
+    }
+    .blog-content li {
+        margin-bottom: 0.5rem;
+        line-height: 1.8;
+    }
+    .blog-content blockquote {
+        border-left: 5px solid #FFD54F;
+        padding-left: 1.5rem;
+        margin: 2rem 0;
+        font-style: italic;
+        color: #555;
+        background: #fafafa;
+        padding: 1.5rem;
+        border-radius: 0 12px 12px 0;
     }
 </style>
 {% endblock %}

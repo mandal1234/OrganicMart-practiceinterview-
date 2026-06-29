@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject }}</title>
+    <style>
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+        .email-wrapper {
+            width: 100%;
+            background-color: #f4f7f6;
+            padding: 40px 0;
+        }
+        .email-content {
+            max-width: 600px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        .email-header {
+            background-color: #1a5c1e;
+            padding: 30px 40px;
+            text-align: center;
+        }
+        .email-header h1 {
+            color: #FFD54F;
+            margin: 0;
+            font-size: 28px;
+            letter-spacing: 1px;
+        }
+        .email-body {
+            padding: 40px;
+            color: #333333;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+        .email-footer {
+            background-color: #f9f9f9;
+            padding: 20px;
+            text-align: center;
+            border-top: 1px solid #eeeeee;
+        }
+        .email-footer p {
+            color: #999999;
+            font-size: 12px;
+            margin: 0;
+            line-height: 1.5;
+        }
+        .email-footer a {
+            color: #4CAF50;
+            text-decoration: none;
+        }
+        
+        /* Typography for Rich Text content */
+        .email-body h1, .email-body h2, .email-body h3 {
+            color: #2e7d32;
+            margin-top: 0;
+        }
+        .email-body p {
+            margin-bottom: 20px;
+        }
+        .email-body a {
+            color: #4CAF50;
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="email-wrapper">
+        <div class="email-content">
+            <div class="email-header">
+                <h1>OrganicMart</h1>
+            </div>
+            
+            <div class="email-body">
+                <!-- User's rich text content will be safely injected here -->
+                {{ content|safe }}
+            </div>
+            
+            <div class="email-footer">
+                <p>You are receiving this email because you subscribed to updates from OrganicMart.</p>
+                <p>To stop receiving these emails, <a href="#">unsubscribe here</a>.</p>
+                <p>&copy; {% now "Y" %} OrganicMart. All rights reserved.</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

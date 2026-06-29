@@ -25,6 +25,7 @@
     background: radial-gradient(circle, rgba(255,255,255,0.06) 0%, transparent 70%);
     top: -150px; right: -150px;
     border-radius: 50%;
+    pointer-events: none;
 }
 .hero-section::after {
     content: '';
@@ -33,6 +34,7 @@
     background: radial-gradient(circle, rgba(255,213,79,0.08) 0%, transparent 70%);
     bottom: -100px; left: -100px;
     border-radius: 50%;
+    pointer-events: none;
 }
 .hero-badge {
     background: rgba(255,255,255,0.12);
@@ -286,7 +288,7 @@
 
 <!-- ── HERO ──────────────────────────────────────────────────────────────────── -->
 <section class="hero-section px-3 px-lg-5 mb-0">
-    <div class="container py-5">
+    <div class="container py-5" style="position: relative; z-index: 10;">
         <div class="row align-items-center g-5">
             <div class="col-lg-6">
                 <span class="hero-badge mb-4 d-inline-block">
@@ -381,7 +383,7 @@
 
 <!-- ── AUTO-SLIDING PRODUCT CAROUSEL ──────────────────────────────────────── -->
 {% if featured_products %}
-<div class="mb-5">
+<div class="mb-5" id="featured-products">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h2 class="section-title mb-1">Featured Products</h2>
@@ -638,7 +640,56 @@
         <!-- Add Pagination -->
         <div class="swiper-pagination mt-4 position-relative" style="bottom: 0;"></div>
     </div>
+    </div>
 </div>
+
+<!-- ── LATEST BLOG POSTS ────────────────────────────────────────────────── -->
+{% if latest_blogs %}
+<div class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-4">
+        <div>
+            <h6 class="text-success fw-bold text-uppercase" style="letter-spacing:1px;font-size:0.8rem;">Our Blog</h6>
+            <h2 class="fw-bold m-0" style="font-size:2rem;color:#1a5c1e;">Latest News & Articles</h2>
+        </div>
+        <a href="{% url 'blog:blog_list' %}" class="btn btn-outline-success rounded-pill px-4 fw-bold">View All Posts <i class="fa-solid fa-arrow-right ms-2"></i></a>
+    </div>
+    
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        {% for post in latest_blogs %}
+        <div class="col">
+            <div class="card h-100 shadow-sm border-0 rounded-4 overflow-hidden product-card-home">
+                {% if post.featured_image %}
+                <a href="{% url 'blog:blog_detail' post.slug %}">
+                    <img src="{{ post.featured_image.url }}" class="card-img-top" alt="{{ post.title }}" style="height: 200px; object-fit: cover;">
+                </a>
+                {% else %}
+                <a href="{% url 'blog:blog_detail' post.slug %}">
+                    <div class="card-img-top bg-light d-flex align-items-center justify-content-center" style="height: 200px;">
+                        <i class="fa-regular fa-image text-muted fa-3x"></i>
+                    </div>
+                </a>
+                {% endif %}
+                <div class="card-body p-4 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <small class="text-success fw-bold">{{ post.category.name }}</small>
+                        <small class="text-muted"><i class="fa-regular fa-calendar me-1"></i>{{ post.publish_date|date:"M d" }}</small>
+                    </div>
+                    <h5 class="card-title fw-bold mb-3" style="line-height:1.4;">
+                        <a href="{% url 'blog:blog_detail' post.slug %}" class="text-dark text-decoration-none">{{ post.title|truncatechars:60 }}</a>
+                    </h5>
+                    <div class="mt-auto d-flex align-items-center">
+                        <div class="bg-light rounded-circle d-flex justify-content-center align-items-center me-2" style="width: 32px; height: 32px;">
+                            <i class="fa-solid fa-user text-success" style="font-size:0.8rem;"></i>
+                        </div>
+                        <small class="text-muted fw-bold">{{ post.author.get_full_name|default:post.author.username }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
 
 <!-- ── NEWSLETTER ─────────────────────────────────────────────────────────── -->
 <div class="newsletter-wrap mb-5 text-center text-white">
@@ -646,13 +697,14 @@
     <p class="text-white-50 mb-4 fs-5">Get weekly updates on new arrivals, seasonal produce &amp; exclusive offers.</p>
     <div class="row justify-content-center">
         <div class="col-md-6 col-lg-5">
-            <div class="input-group input-group-lg">
-                <input type="email" class="form-control rounded-start-pill border-0 ps-4"
-                       placeholder="Enter your email address" style="font-size:1rem;">
-                <button class="btn fw-bold px-4 rounded-end-pill" style="background:#FFD54F;color:#1a5c1e;">
+            <form action="{% url 'accounts:subscribe' %}" method="POST" class="input-group input-group-lg">
+                {% csrf_token %}
+                <input type="email" name="email" class="form-control rounded-start-pill border-0 ps-4"
+                       placeholder="Enter your email address" style="font-size:1rem;" required>
+                <button type="submit" class="btn fw-bold px-4 rounded-end-pill" style="background:#FFD54F;color:#1a5c1e;">
                     Subscribe
                 </button>
-            </div>
+            </form>
             <small class="text-white-50 d-block mt-2">No spam. Unsubscribe anytime.</small>
         </div>
     </div>

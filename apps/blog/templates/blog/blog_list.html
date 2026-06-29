@@ -101,9 +101,10 @@
             <i class="fa-regular fa-envelope-open fa-3x mb-3"></i>
             <h5 class="fw-bold">Newsletter</h5>
             <p class="small">Subscribe to get latest updates and offers.</p>
-            <form>
-                <input type="email" class="form-control mb-2" placeholder="Your Email">
-                <button class="btn btn-warning w-100 fw-bold">Subscribe</button>
+            <form action="{% url 'accounts:subscribe' %}" method="POST">
+                {% csrf_token %}
+                <input type="email" name="email" class="form-control mb-2" placeholder="Your Email" required>
+                <button type="submit" class="btn btn-warning w-100 fw-bold">Subscribe</button>
             </form>
         </div>
     </div>

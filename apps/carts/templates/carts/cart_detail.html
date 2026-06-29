@@ -41,7 +41,7 @@
             <div class="d-flex justify-content-between align-items-center mb-4">
                 <h4 class="fw-bold mb-0">
                     <i class="fa-solid fa-cart-shopping text-success me-2"></i>
-                    Your Cart <span class="badge bg-success ms-2">{{ cart.items.count }}</span>
+                    Your Cart <span id="cart-unique-count-badge" class="badge bg-success ms-2">{{ cart.items.count }}</span>
                 </h4>
                 <a href="{% url 'products:product_list' %}" class="btn btn-outline-success btn-sm rounded-pill px-3">
                     <i class="fa-solid fa-plus me-1"></i>Add More
@@ -284,8 +284,14 @@ function refreshSummary(data) {
     if (t) t.textContent = 'Rs.' + data.grand_total.toFixed(2);
 
     // Update navbar cart badge
-    const badge = document.getElementById('cart-badge');
+    const badge = document.querySelector('.cart-badge');
     if (badge && data.cart_count !== undefined) badge.textContent = data.cart_count;
+
+    // Optional: Update unique items count if we have it
+    const uniqueBadge = document.getElementById('cart-unique-count-badge');
+    if (uniqueBadge && data.unique_count !== undefined) {
+        uniqueBadge.textContent = data.unique_count;
+    }
 }
 </script>
 {% endblock %}
